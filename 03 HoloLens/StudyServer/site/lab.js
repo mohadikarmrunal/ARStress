@@ -1,17 +1,20 @@
 /* Lab add-on for the board-inspection study (loaded only by lab.html).
-   - Draws a tracking marker (one per board type) at a fixed place left of the board,
-     inside the same SVG, so marker and board always keep the same size ratio on any monitor.
+   - Puts two barcode-like tracking strips on every board (one above, one below, per board type),
+     inside the same SVG, so strips and board always keep the same size ratio.
+   - Draws boards being worked on at a fixed real width (BOARD_MM) whatever the browser zoom or window size,
+     using the monitor's pixel size (mm per pixel). Default: Fujitsu 24" at 1920x1080. Other screens: add ?mmpx=<value>.
    - Talks to the study server it was loaded from (WebSocket /ws): sends board type, block and
      guidance on/off for the HoloLens, and logs HoloLens events into the session log.
    - Saves the session to the server automatically (after every block, and in full at the end).
-   Open it from the study server, e.g. http://<lab-PC>:8080/?pid=P01
    Geometry (board units; the board itself is 780 x 482):
-     marker: square, side MARKER, top-left at (-(GAP+MARKER), 0)  -> must match StudyController.cs */
+     strips: 780 x STRIP_H, STRIP_GAP above and below the board  -> must match StudyController.cs */
 (function () {
-  const MARKER = 240, GAP = 30, W = 780, H = 482;
+  const STRIP_H = 60, STRIP_GAP = 12, W = 780, H = 482, BOARD_MM = 216;
+  const TOP = -(STRIP_GAP + STRIP_H), VIEW_H = H + 2 * (STRIP_GAP + STRIP_H);
   const params = new URLSearchParams(location.search);
   const onServer = location.protocol === 'http:' || location.protocol === 'https:';
   const pid = params.get('pid') || '';
+  const mmpx = parseFloat(params.get('mmpx')) || 0.2767;   // mm per screen pixel (Fujitsu 24\" 1920x1080)
   const sid = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14) + '_' + Math.random().toString(36).slice(2, 7);
   let ws = null, connected = false, hololens = 0, lastSent = '';
   const state = { board: null, guidance: false, block: null, no: null };
@@ -102,25 +105,29 @@
     if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'log', event: type, data }));
   };
 
-  /* ---------- board hook: marker + guidance state ---------- */
-  const markerFor = name => `marker_${['A', 'B', 'P'].includes(name) ? name : 'A'}.png`;
+  /* ---------- board hook: tracking strips + guidance state ---------- */
+  const typeOf = name => (['A', 'B', 'P'].includes(name) ? name : 'A');
   const origBoard = boardSVG;
   boardSVG = function (fam, b, opt = {}) {
-    const wantOverlay = !!opt.overlay;
-    const live = !!opt.interactive;               // boards being worked on (practice and blocks)
-    const inner = origBoard(fam, b, { ...opt, overlay: false });
-    if (!live) return inner;                       // reference/review boards: unchanged
-    state.board = fam.name; state.guidance = wantOverlay; state.no = opt.boardNo || null; send();
+    const live = !!opt.interactive;                // boards being worked on (practice and blocks)
+    const inner = origBoard(fam, b, live ? { ...opt, overlay: false } : opt);
+    if (live) { state.board = fam.name; state.guidance = !!opt.overlay; state.no = opt.boardNo || null; send(); }
+    const t = typeOf(fam.name);
     const nested = inner.replace('<svg ', `<svg x="0" y="0" width="${W}" height="${H}" `);
-    const vx = -(GAP + MARKER);
-    return `<svg class="labboard" viewBox="${vx} 0 ${W - vx} ${H}" xmlns="http://www.w3.org/2000/svg">` +
-      `<rect x="${vx}" y="0" width="${MARKER}" height="${MARKER}" fill="#fff"/>` +
-      `<image href="${markerFor(fam.name)}" x="${vx}" y="0" width="${MARKER}" height="${MARKER}"/>` +
-      nested + `</svg>`;
+    return `<svg class="labboard${live ? ' live' : ''}" viewBox="0 ${TOP} ${W} ${VIEW_H}" xmlns="http://www.w3.org/2000/svg">` +
+      `<rect x="0" y="${TOP}" width="${W}" height="${VIEW_H}" fill="#fff"/>` +
+      `<image href="strip_${t}_top.png" x="0" y="${TOP}" width="${W}" height="${STRIP_H}" preserveAspectRatio="none"/>` +
+      nested +
+      `<image href="strip_${t}_bottom.png" x="0" y="${H + STRIP_GAP}" width="${W}" height="${STRIP_H}" preserveAspectRatio="none"/>` +
+      `</svg>`;
   };
 
-  /* ---------- styles: keep the nested board at its own size ---------- */
+  /* ---------- styles: nested board keeps its size; live boards get a fixed real width ---------- */
   const st = document.createElement('style');
-  st.textContent = '.boardwrap svg.labboard svg{width:' + W + 'px;height:' + H + 'px;max-height:none;border-radius:10px}';
+  st.textContent = '.boardwrap svg.labboard svg{width:' + W + 'px;height:' + H + 'px;max-height:none;border-radius:10px}' +
+    '.boardwrap svg.labboard.live{width:var(--board-css-px);max-width:none;max-height:none;height:auto}';
   document.head.appendChild(st);
+  const fixWidth = () => document.documentElement.style.setProperty('--board-css-px',
+    (BOARD_MM / (mmpx * (window.devicePixelRatio || 1))).toFixed(1) + 'px');
+  fixWidth(); window.addEventListener('resize', fixWidth);   // zooming changes devicePixelRatio and fires resize
 })();
