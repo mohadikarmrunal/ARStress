@@ -1,4 +1,4 @@
-"""Builds lab.html from index.html (the online test version), so both stay the same apart from the lab add-on.
+"""Builds lab.html (and guidance.html) from index.html (the online test version), so both stay the same apart from the lab add-on.
 Run after every change to index.html:  python make_lab.py"""
 import re, pathlib
 here = pathlib.Path(__file__).parent
@@ -18,3 +18,14 @@ once("else run();", "else if(!window.LAB_DEFER)run();")
 once("</body>", '<script src="lab.js"></script>\n</body>')
 (here / "lab.html").write_text(s, encoding="utf-8")
 print("lab.html written")
+
+# guidance.html: preview of the AR guidance for briefing participants (no session, nothing saved)
+g = (here / "index.html").read_text(encoding="utf-8")
+g, n = re.subn(r"<title>.*?</title>", "<title>How the AR guidance looks</title>", g, count=1, flags=re.S)
+for old, new in [("</head>", "<script>window.LAB_DEFER=true</script>\n</head>"),
+                 ("else run();", "else if(!window.LAB_DEFER)run();"),
+                 ("</body>", '<script src="guide.js"></script>\n</body>')]:
+    if g.count(old) != 1: raise SystemExit(f"expected exactly one {old!r} in index.html")
+    g = g.replace(old, new)
+(here / "guidance.html").write_text(g, encoding="utf-8")
+print("guidance.html written")
