@@ -5,6 +5,6 @@
 // These two are meant to be public: with the database rules they can only log in codes and add saves.
 // NEVER put the secret / service_role key here.
 window.ARSTRESS_CONFIG = {
-  supabaseUrl: '',
-  supabaseKey: ''
+  supabaseUrl: 'https://txhgegxjmdmpxslewhaq.supabase.co',
+  supabaseKey: 'sb_publishable_-Pg3GZz-h5qXb1BSu0th7A_KqSrWVk1'
 };
