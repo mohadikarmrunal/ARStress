@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<VuforiaUnityInfo>
+    <TargetSet version="6.0" toolVersion=""><VuMark version="9.0" name="arstress_framevumark" targetId="6f83082af5254ad19060501c71aff266" previewImage="6f83082af5254ad19060501c71aff266_preview.png">
+            <Shape bbox2D="0 0 1100 630" origin="550.000 315.000" />
+            <Code IDtype="numeric" IDlength="4" MaxID="15" />
+        </VuMark>
+    </TargetSet>
+</VuforiaUnityInfo>

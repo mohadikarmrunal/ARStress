@@ -26,3 +26,11 @@
 
 # Vuforia Engine package: >100 MB (GitHub limit), download from the Vuforia developer portal
 /Packages/com.ptc.vuforia.engine-*.tgz
+
+# keep secrets and scratch files out of the public repo
+*.pfx
+*.pfx.meta
+/Assets/Resources/VuforiaConfiguration.asset
+/Assets/Resources/VuforiaConfiguration.asset.meta
+/Packages/_*
+/Packages/*.tgz
