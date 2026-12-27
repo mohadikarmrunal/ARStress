@@ -24,3 +24,20 @@ Instance IDs carry board type, side and whether guidance is on, so the HoloLens 
 | 10 / 11 | P (practice) | right | off / on |
 
 Regenerate: `python make_vumark.py <path to an accepted Illustrator VuMark export>.svg`
+
+## Board-frame VuMark (preferred)
+
+`ARStress_FrameVuMark.svg` is one large VuMark that frames the whole board: wide code columns left and right,
+narrower bands top and bottom (needed to close the outline), and an empty middle where the website draws the board.
+Frame 1068 x 598 board units = 29.6 x 16.6 cm around the 21.6 cm board; full SVG width incl. clear space = 0.3046 m
+(enter this width in the Target Manager). Rule checks: code blocks 36 units (min 3% of 1068 = 32.0), bands and block
+distance from the outline >= 53.4 (5%), shortest outline side 164 (min 10% = 106.8). Written by `make_frame_vumark.py`
+in the same accepted Illustrator export format. Preview: `frame_preview.png`.
+
+IDs: `id = 2*type + guidance`, type A = 0, B = 1, practice P = 2; guidance off = 0, on = 1.
+
+| ID | board | guidance |
+|---|---|---|
+| 0 / 1 | A | off / on |
+| 2 / 3 | B | off / on |
+| 4 / 5 | P (practice) | off / on |
