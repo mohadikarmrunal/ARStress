@@ -2,17 +2,11 @@
    - Participants log in with a code. The database (Supabase, see config.js) returns the code's treatment and slot,
      and the last save if the session broke off: finished steps are skipped and the interrupted step starts again.
    - Saves the session to the database after every step and in full at the end (backup download if that fails).
-   - Puts two barcode-like tracking strips on every board (one above, one below, per board type),
-     inside the same SVG, so strips and board always keep the same size ratio.
-   - Draws every board at the same fixed real width (BOARD_MM), centred, whatever the browser zoom or window size,
-     using the monitor's pixel size (mm per pixel). Default: Fujitsu 24" at 1920x1080. Other screens: add ?mmpx=<value>.
+   - Tracking strips and the fixed real board size come from strips.js (shared with guidance.html).
    - Experimenter test run without login: add ?tester to the address (original settings screen, saved without a code).
    - If opened from the local study server instead, it also links to the HoloLens over WebSocket.
-   Geometry (board units; the board itself is 780 x 482):
-     strips: 780 x STRIP_H, STRIP_GAP above and below the board  -> must match StudyController.cs */
+*/
 (function () {
-  const STRIP_H = 60, STRIP_GAP = 12, W = 780, H = 482, BOARD_MM = 216;
-  const TOP = -(STRIP_GAP + STRIP_H), VIEW_H = H + 2 * (STRIP_GAP + STRIP_H);
   const params = new URLSearchParams(location.search);
   const onServer = location.protocol === 'http:' || location.protocol === 'https:';
   const cfg = window.ARSTRESS_CONFIG || {};
@@ -21,7 +15,6 @@
   const isTest = params.has('tester') || (!DB && !studyServer);
   let code = null, slot = null, resumeData = null, resumeTo = 0, purged = false;
   const lab = { step: 0 };   // steps of the session finished so far
-  const mmpx = parseFloat(params.get('mmpx')) || 0.2767;   // mm per screen pixel (Fujitsu 24\" 1920x1080)
   let sid = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14) + '_' + Math.random().toString(36).slice(2, 7);
   let ws = null, connected = false, hololens = 0, lastSent = '';
   const state = { board: null, guidance: false, block: null, no: null };
@@ -127,36 +120,8 @@
     if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'log', event: type, data }));
   };
 
-  /* ---------- board hook: tracking strips + guidance state ---------- */
-  const typeOf = name => (['A', 'B', 'P'].includes(name) ? name : 'A');
-  const origBoard = boardSVG;
-  boardSVG = function (fam, b, opt = {}) {
-    const live = !!opt.interactive;                // boards being worked on (practice and blocks)
-    const inner = origBoard(fam, b, live ? { ...opt, overlay: false } : opt);
-    if (live) { state.board = fam.name; state.guidance = !!opt.overlay; state.no = opt.boardNo || null; send(); }
-    const t = typeOf(fam.name);
-    const nested = inner.replace('<svg ', `<svg x="0" y="0" width="${W}" height="${H}" `);
-    return `<svg class="labboard${live ? ' live' : ''}" viewBox="0 ${TOP} ${W} ${VIEW_H}" xmlns="http://www.w3.org/2000/svg">` +
-      `<rect x="0" y="${TOP}" width="${W}" height="${VIEW_H}" fill="#fff"/>` +
-      `<image href="strip_${t}_top.png" x="0" y="${TOP}" width="${W}" height="${STRIP_H}" preserveAspectRatio="none"/>` +
-      nested +
-      `<image href="strip_${t}_bottom.png" x="0" y="${H + STRIP_GAP}" width="${W}" height="${STRIP_H}" preserveAspectRatio="none"/>` +
-      `</svg>`;
-  };
-
-  /* ---------- styles: nested board keeps its size; every board gets the same fixed real width ---------- */
-  const st = document.createElement('style');
-  st.textContent = '.boardwrap svg.labboard svg{width:' + W + 'px;height:' + H + 'px;max-height:none;border-radius:10px}' +
-    // every board: the same fixed real width, centred; text cards that hold a board widen to fit it
-    '.boardwrap svg.labboard{width:var(--board-css-px);max-width:none;max-height:none;height:auto;margin:0 auto}' +
-    '.card:has(.boardwrap){max-width:calc(var(--board-css-px) + 46px)}' +
-    // board and on-screen manual sit together as one centred group
-    '.work:has(svg.labboard){justify-content:center}.work .boardwrap:has(svg.labboard){flex:none}' +
-    '.work:has(svg.labboard)~.actions{justify-content:center;text-align:center}';
-  document.head.appendChild(st);
-  const fixWidth = () => document.documentElement.style.setProperty('--board-css-px',
-    (BOARD_MM / (mmpx * (window.devicePixelRatio || 1))).toFixed(1) + 'px');
-  fixWidth(); window.addEventListener('resize', fixWidth);   // zooming changes devicePixelRatio and fires resize
+  /* ---------- guidance state for the HoloLens (strips and board size: strips.js) ---------- */
+  window.LAB_ON_BOARD = (fam, opt) => { state.board = fam.name; state.guidance = !!opt.overlay; state.no = opt.boardNo || null; send(); };
 
   /* ---------- steps: save after each, skip finished ones when resuming ---------- */
   // Only steps called straight from run() count; a step that calls another wrapped one doesn't shift the numbering.

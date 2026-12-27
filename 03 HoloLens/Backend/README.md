@@ -53,4 +53,4 @@ On a screen other than the Fujitsu 24", add `&mmpx=<mm per pixel>` so the boards
 
 - `supabase_setup.sql` – tables, rules, views, `login` and `make_codes`. Safe to run again after changes.
 - On `gh-pages`: `lab.html` (built from `index.html` by `make_lab.py`), `lab.js` (login, saving, resume,
-  tracking strips), `config.js` (the two Supabase values).
+  `config.js` (the two Supabase values).
