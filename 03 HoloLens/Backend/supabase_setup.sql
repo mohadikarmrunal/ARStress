@@ -7,10 +7,10 @@
 --     You can edit the slot or treatment in the Table Editor, or import a CSV from Excel.
 --   * A participant types their code on the lab page. The page asks the database (function "login") for that
 --     code's treatment and slot, and for its last save, so a session that broke off resumes where it stopped.
---   * The study page (GitHub Pages, lab.html) adds one row to "saves" after every block and one at the end.
+--   * The study page (GitHub Pages, lab.html) adds one row to "saves" after every step of the session and one at the end.
 --     Rows are only ever added, never changed, so nothing that was saved can be overwritten.
---   * The page uses the public "anon" key. With the rules below, that key can ONLY add rows:
---     it cannot read, change or delete any data. Only you (signed in to Supabase) can see the data.
+--   * The page uses the public key. With the rules below, that key can ONLY check a code and add saves:
+--     it cannot read, change or delete any data or the code list. Only you (signed in to Supabase) can.
 --   * The views "sessions", "boards" and "vas" turn the saves into tables you can open and export
 --     (Table Editor -> pick the view -> Export -> CSV, which opens in Excel).
 
@@ -29,13 +29,17 @@ create table if not exists public.participants (
 alter table public.participants enable row level security;          -- no policies: the public key can't see the list
 revoke all on public.participants from anon, authenticated;
 
--- Helper: does a login code exist? (used by the saves rule; reveals nothing else)
-create or replace function public.code_exists(p_code text) returns boolean
+-- Helper: does a login code exist? Used only inside the saves rule. It lives in a schema the API
+-- doesn't expose, so it can't be called from the internet.
+create schema if not exists private;
+revoke all on schema private from public;
+grant usage on schema private to anon;
+create or replace function private.code_exists(p_code text) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.participants where code = p_code);
 $$;
-revoke all on function public.code_exists(text) from public;
-grant execute on function public.code_exists(text) to anon;
+revoke all on function private.code_exists(text) from public, authenticated;
+grant execute on function private.code_exists(text) to anon;
 
 -- 1. Raw saves -------------------------------------------------------------------------------
 create table if not exists public.saves (
@@ -52,7 +56,7 @@ alter table public.saves enable row level security;
 
 drop policy if exists "page can add saves" on public.saves;
 create policy "page can add saves" on public.saves
-  for insert to anon with check (pid is null or public.code_exists(pid));
+  for insert to anon with check (pid is null or private.code_exists(pid));
 -- no select / update / delete policies: the public key can't read or change anything
 
 revoke all on public.saves from anon, authenticated;
@@ -135,8 +139,8 @@ begin
     'completed', coalesce(last.final, false),
     'resume', case when last.id is null or last.final then null else last.data end);
 end $$;
-revoke all on function public.login(text) from public;
-grant execute on function public.login(text) to anon;
+revoke all on function public.login(text) from public, authenticated;
+grant execute on function public.login(text) to anon;   -- intentionally public: the page logs codes in with it
 
 -- 4. Making codes ----------------------------------------------------------------------------
 -- Adds n new codes. Treatments come in shuffled blocks of four (A,B,C,D), so the groups stay balanced.

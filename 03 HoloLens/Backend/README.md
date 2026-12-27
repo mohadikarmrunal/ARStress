@@ -17,7 +17,8 @@ What the database does:
 
 ## One-time setup (about 10 minutes)
 
-1. Create a free account at supabase.com and a **new project**. Region: **Frankfurt (eu-central-1)**.
+1. Done: project **ARStress** (Frankfurt, free plan), URL `https://txhgegxjmdmpxslewhaq.supabase.co`.
+   For a new project: create one at supabase.com, region **Frankfurt (eu-central-1)**, then steps 2–4.
    Save the database password somewhere safe (you don't need it for the website).
 2. In the project: **SQL Editor → New query**, paste all of `supabase_setup.sql`, press **Run**.
 3. **Project Settings → API Keys** (or the **Connect** button): copy the **Project URL** and the
