@@ -4,7 +4,7 @@
    - Saves the session to the database after every step and in full at the end (backup download if that fails).
    - Puts two barcode-like tracking strips on every board (one above, one below, per board type),
      inside the same SVG, so strips and board always keep the same size ratio.
-   - Draws boards being worked on at a fixed real width (BOARD_MM) whatever the browser zoom or window size,
+   - Draws every board at the same fixed real width (BOARD_MM), centred, whatever the browser zoom or window size,
      using the monitor's pixel size (mm per pixel). Default: Fujitsu 24" at 1920x1080. Other screens: add ?mmpx=<value>.
    - Experimenter test run without login: add ?tester to the address (original settings screen, saved without a code).
    - If opened from the local study server instead, it also links to the HoloLens over WebSocket.
@@ -144,10 +144,15 @@
       `</svg>`;
   };
 
-  /* ---------- styles: nested board keeps its size; live boards get a fixed real width ---------- */
+  /* ---------- styles: nested board keeps its size; every board gets the same fixed real width ---------- */
   const st = document.createElement('style');
   st.textContent = '.boardwrap svg.labboard svg{width:' + W + 'px;height:' + H + 'px;max-height:none;border-radius:10px}' +
-    '.boardwrap svg.labboard.live{width:var(--board-css-px);max-width:none;max-height:none;height:auto}';
+    // every board: the same fixed real width, centred; text cards that hold a board widen to fit it
+    '.boardwrap svg.labboard{width:var(--board-css-px);max-width:none;max-height:none;height:auto;margin:0 auto}' +
+    '.card:has(.boardwrap){max-width:calc(var(--board-css-px) + 46px)}' +
+    // board and on-screen manual sit together as one centred group
+    '.work:has(svg.labboard){justify-content:center}.work .boardwrap:has(svg.labboard){flex:none}' +
+    '.work:has(svg.labboard)~.actions{justify-content:center;text-align:center}';
   document.head.appendChild(st);
   const fixWidth = () => document.documentElement.style.setProperty('--board-css-px',
     (BOARD_MM / (mmpx * (window.devicePixelRatio || 1))).toFixed(1) + 'px');
