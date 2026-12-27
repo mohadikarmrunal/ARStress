@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Board Inspection Study – Lab Version</title>
+<title>Board Inspection Study – Lab</title>
 <style>
 :root{--bg:#eef0ee;--ink:#1c2226;--muted:#5f6970;--card:#fff;--line:#d5dad6;--accent:#1f5f8b;--danger:#c0392b;--ok:#2e7d4f;--warn:#b7791f}
 *{box-sizing:border-box}
@@ -109,6 +109,7 @@ table.res th,table.res td{border-bottom:1px solid var(--line);padding:6px;text-a
 .speaker{display:inline-block;padding:3px 8px;background:#e7eef4;border-radius:6px;font-size:.8rem;color:var(--accent);margin-bottom:8px}
 @media (max-width:820px){.work{flex-direction:column}.manual{width:100%}}
 </style>
+<script>window.LAB_DEFER=true</script><script src="config.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -643,7 +644,7 @@ async function results(){
 let FAMS={};
 async function run(){
   await setup();
-  const swap=Math.random()<.5,fA=makeFamily('A',SEEDS.A),fB=makeFamily('B',SEEDS.B);
+  const swap=(window.LAB_SWAP!=null)?window.LAB_SWAP:Math.random()<.5,fA=makeFamily('A',SEEDS.A),fB=makeFamily('B',SEEDS.B);
   const famT=fA,famX=swap?fB:fA,famY=swap?fA:fB;
   FAMS={T:famT,[famX.name]:famX,[famY.name]:famY};
   S.famOf={1:famX.name,2:famY.name,3:famY.name};
@@ -690,7 +691,7 @@ function printManual(name){
   <div class="cols"><div>${zone(0)}${zone(3)}</div><div>${zone(1)}${zone(4)}</div><div>${zone(2)}${zone(5)}</div></div>
   <div class="foot">Missing parts, blobs of solder and burn marks are also defects. You can see those without this sheet.</div></div></div>`;
 }
-if(P.get('manual'))printManual(['A','B','P'].includes(P.get('manual'))?P.get('manual'):'A');else run();
+if(P.get('manual'))printManual(['A','B','P'].includes(P.get('manual'))?P.get('manual'):'A');else if(!window.LAB_DEFER)run();
 </script>
 <script src="lab.js"></script>
 </body>
