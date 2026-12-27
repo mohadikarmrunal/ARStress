@@ -166,3 +166,25 @@ begin
   end loop;
 end $$;
 revoke all on function public.make_codes(int, text, numeric) from public, anon, authenticated;
+
+-- 5. Keep storage small ----------------------------------------------------------------------
+-- Every save holds the whole session so far, so per session only the two furthest saves
+-- (plus the final one) are needed. Older ones are removed when a new save arrives.
+create or replace function private.prune_saves() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.final then return null; end if;
+  delete from public.saves s
+   where s.sid = new.sid and not s.final
+     and s.id not in (
+       select x.id from public.saves x
+        where x.sid = new.sid and not x.final
+        order by (x.data->'lab'->>'step')::int desc nulls last, x.created_at desc, x.id desc
+        limit 2);
+  return null;
+end $$;
+revoke all on function private.prune_saves() from public, anon, authenticated;
+
+drop trigger if exists saves_prune on public.saves;
+create trigger saves_prune after insert on public.saves
+  for each row execute function private.prune_saves();

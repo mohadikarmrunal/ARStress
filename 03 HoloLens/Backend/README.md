@@ -42,7 +42,7 @@ Table Editor, then pick one of these and use **Export → CSV** (opens in Excel)
 | `sessions` | session: condition, times, questionnaires, full raw data |
 | `boards` | inspected board: block, guidance, time, defects found, earnings … |
 | `vas` | stress rating (VAS) |
-| `saves` | every save as it arrived (raw backup) |
+| `saves` | raw saves: per session the two latest plus the final one (older ones are removed to save space) |
 
 ## Test runs
 
