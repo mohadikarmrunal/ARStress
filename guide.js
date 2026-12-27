@@ -1,5 +1,5 @@
 /* Headset practice page (guidance.html, built from index.html by make_lab.py).
-   Shows one board with its tracking strips, at the same real size as in the study, but WITHOUT guidance on the screen.
+   Shows ONE board (type A, frame ID 1 = guidance on) in its VuMark frame, at the same real size as in the study, but WITHOUT guidance on the screen.
    Wearing the HoloLens with the app running, the guidance appears on the board, so people can get used to it.
    Add ?onscreen to the address to draw the guidance on the screen instead (for briefing without a headset). */
 (function () {
@@ -19,24 +19,16 @@
   function draw() {
     const fam = makeFamily(S0.type, SEEDS[S0.type]);
     const board = boardSVG(fam, makeBoard(fam, S0.no), { overlay: onscreen, holo: true, boardNo: S0.no });
-    const btn = (id, label, on) => `<button id="${id}" class="${on ? 'on' : ''}">${label}</button>`;
     show(`<div class="gp">
       <h1>Practise with the AR guidance</h1>
       <p class="lead">${onscreen
         ? 'The light blue marks show the guidance as the HoloLens draws it. Here it is on the screen, for a briefing without a headset.'
         : 'Put on the HoloLens and start the app. Look at the board from about arm’s length: the guidance appears on it in light blue. The small dot at the edge of your view turns green when the board is recognised by its black frame.'}</p>
-      <div class="bar">
-        ${btn('tA', 'Board type A', S0.type === 'A')}${btn('tB', 'Board type B', S0.type === 'B')}${btn('tP', 'Practice board', S0.type === 'P')}
-        <button id="next">Another board</button>
-      </div>
       <div class="boardwrap">${board}</div>
       <p class="note">Numbered areas split the board into six parts. Outlines show where each part should be (an empty outline: a part is missing).
         Arrows show which way capacitors, diodes and chips should face. Colour bands show each resistor's correct colours.
         Burn marks and solder blobs are not marked; look for those yourself.</p>
     </div>`);
-    const on = (id, f) => document.getElementById(id).addEventListener('click', () => { f(); draw(); });
-    on('tA', () => { S0.type = 'A'; }); on('tB', () => { S0.type = 'B'; }); on('tP', () => { S0.type = 'P'; });
-    on('next', () => { S0.no = S0.no % 40 + 1; });
   }
   draw();
 })();
