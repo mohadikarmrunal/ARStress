@@ -27,7 +27,7 @@ namespace ARStress.BoardInspection
 
         public StudyLink link;
 
-        public enum AppState { Starting, Looking, Found, Error }
+        public enum AppState { Starting, Looking, Found, Error, NoCamera }
         /// <summary>What the app is doing, shown by the StatusDot.</summary>
         public AppState State { get; private set; } = AppState.Starting;
 
@@ -102,6 +102,7 @@ namespace ARStress.BoardInspection
             // On HoloLens Vuforia can be running before Start() subscribed: create the observer as soon as it runs.
             if (!created && State != AppState.Error && VuforiaApplication.Instance != null && VuforiaApplication.Instance.IsRunning) CreateVuMark();
             if (!created || State == AppState.Error) return;
+            CameraCheck();
 
             bool anySeen = false;
             foreach (var vm in VuforiaBehaviour.Instance.World.GetObserverBehaviours<VuMarkBehaviour>())
@@ -137,7 +138,44 @@ namespace ARStress.BoardInspection
                 SendEvent(want ? "guidance_shown" : "guidance_hidden", b.type, want);
             }
             if (!anySeen && lastSeenKey != "" ) lastSeenKey = "";
-            State = anySeen ? AppState.Found : AppState.Looking;
+            State = anySeen ? AppState.Found : (cameraLive ? AppState.Looking : AppState.NoCamera);
+        }
+
+        // ---- camera check: is Vuforia getting live pictures? Logs every 5 s, drives the blue dot ----
+        float nextCheck, nextLog, lastFrameChange = -100f;
+        int lastSum = int.MinValue, frameChanges;
+        bool formatTried, everImage, cameraLive = true;
+
+        void CameraCheck()
+        {
+            if (Time.time < nextCheck) return;
+            nextCheck = Time.time + 0.5f;
+            var cd = VuforiaBehaviour.Instance.CameraDevice;
+            string img = "none";
+            try
+            {
+                if (!formatTried) { formatTried = true; Debug.Log("[Camera] SetFrameFormat(GRAYSCALE) = " + cd.SetFrameFormat(PixelFormat.GRAYSCALE, true)); }
+                var im = cd.GetCameraImage(PixelFormat.GRAYSCALE);
+                if (im != null && im.Pixels != null && im.Pixels.Length > 0)
+                {
+                    everImage = true;
+                    var px = im.Pixels; int s = 17, step = Math.Max(1, px.Length / 997);
+                    for (int i = 0; i < px.Length; i += step) s = unchecked(s * 31 + px[i]);
+                    if (s != lastSum) { lastSum = s; lastFrameChange = Time.time; frameChanges++; }
+                    img = im.Width + "x" + im.Height;
+                }
+            }
+            catch (Exception e) { img = "error: " + e.Message; }
+            // blue only when we know the camera is not delivering; without image access we can't tell, so stay amber
+            cameraLive = !cd.IsActive ? false : (!everImage || Time.time - lastFrameChange < 3f);
+            if (Time.time < nextLog) return;
+            nextLog = Time.time + 5f;
+            var vm = cd.GetVideoMode();
+            var obs = new System.Text.StringBuilder();
+            foreach (var ob in VuforiaBehaviour.Instance.World.GetObserverBehaviours<ObserverBehaviour>())
+                obs.Append(ob.name + "=" + ob.TargetStatus.Status + "/" + ob.TargetStatus.StatusInfo + "  ");
+            Debug.Log($"[Camera] active={cd.IsActive} mode={vm.width}x{vm.height}@{vm.frameRate:F0} image={img} newFrames5s={frameChanges} live={cameraLive} | observers: {obs}");
+            frameChanges = 0;
         }
 
         void SendEvent(string ev, string board, bool guidance)

@@ -1,6 +1,7 @@
 // A small dot at the lower right of the view, so the experimenter can see that the app is running.
 //   amber, slowly pulsing = running, looking for a board
 //   green                 = a board's strip is seen (guidance placed)
+//   blue                  = the camera delivers no pictures to Vuforia
 //   red                   = something went wrong (e.g. Vuforia or the strip targets could not start)
 // No text, so it doesn't distract participants. Follows the head (fixed in the corner of the view).
 
@@ -15,7 +16,7 @@ namespace ARStress.BoardInspection
         public Vector3 viewOffset = new Vector3(0.13f, -0.09f, 0.6f);
         public float size = 0.008f;
 
-        static readonly Color Amber = new Color(1f, 0.72f, 0.1f), Green = new Color(0.2f, 0.95f, 0.35f), Red = new Color(1f, 0.2f, 0.2f);
+        static readonly Color Amber = new Color(1f, 0.72f, 0.1f), Green = new Color(0.2f, 0.95f, 0.35f), Red = new Color(1f, 0.2f, 0.2f), Blue = new Color(0.25f, 0.5f, 1f);
 
         Transform dot;
         Material mat;
@@ -44,6 +45,7 @@ namespace ARStress.BoardInspection
             {
                 case StudyController.AppState.Found: c = Green; break;
                 case StudyController.AppState.Error: c = Red; break;
+                case StudyController.AppState.NoCamera: c = Blue; break;
                 default: c = Amber * (0.55f + 0.45f * Mathf.Abs(Mathf.Sin(Time.time * 1.5f))); c.a = 1f; break;  // pulse = alive
             }
             mat.color = c;
