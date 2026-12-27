@@ -40,7 +40,7 @@
         <div><b>Arrows</b>On capacitors, diodes and chips, the arrow points to where the marked end should be. A part facing the other way is in backwards.</div>
         <div><b>Colour bands</b>Next to each resistor, the correct colour bands. If the resistor's bands look different, it is the wrong resistor.</div>
       </div>
-      <p class="note">Damage such as burn marks has no guidance mark; you still need to look for it yourself.
+      <p class="note">Burn marks and solder blobs have no guidance mark; you still need to look for those yourself.
         In the HoloLens the marks are drawn as light, so they look slightly brighter and float a little above the screen.</p>
     </div>`);
     const on = (id, f) => document.getElementById(id).addEventListener('click', () => { f(); draw(); });
