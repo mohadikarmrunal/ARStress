@@ -82,6 +82,37 @@
 <g id="VuMark-AsymmetryMarker">
 </g>
 <g id="VuMark-Feedback">
+	<polygon style="fill:none;stroke:#E6007E;stroke-miterlimit:10;" points="1084.000,16.000 1084.000,614.000 16.000,614.000 16.000,132.000 132.000,16.000 	"/>
+	<circle id="c0000" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="93.400" cy="168.119" r="9.000"/>
+	<circle id="c0001" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="137.400" cy="168.119" r="9.000"/>
+	<circle id="c0002" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="93.400" cy="229.866" r="9.000"/>
+	<circle id="c0003" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="137.400" cy="229.866" r="9.000"/>
+	<circle id="c0004" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="93.400" cy="291.613" r="9.000"/>
+	<circle id="c0005" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="137.400" cy="291.613" r="9.000"/>
+	<circle id="c0006" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="93.400" cy="353.360" r="9.000"/>
+	<circle id="c0007" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="137.400" cy="353.360" r="9.000"/>
+	<circle id="c0008" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="93.400" cy="415.106" r="9.000"/>
+	<circle id="c0009" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="137.400" cy="415.106" r="9.000"/>
+	<circle id="c0010" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="93.400" cy="476.853" r="9.000"/>
+	<circle id="c0011" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="137.400" cy="476.853" r="9.000"/>
+	<circle id="c0012" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="93.400" cy="538.600" r="9.000"/>
+	<circle id="c0013" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="137.400" cy="538.600" r="9.000"/>
+	<circle id="c0014" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="962.600" cy="91.400" r="9.000"/>
+	<circle id="c0015" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="1006.600" cy="91.400" r="9.000"/>
+	<circle id="c0016" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="962.600" cy="165.933" r="9.000"/>
+	<circle id="c0017" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="1006.600" cy="165.933" r="9.000"/>
+	<circle id="c0018" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="962.600" cy="240.467" r="9.000"/>
+	<circle id="c0019" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="1006.600" cy="240.467" r="9.000"/>
+	<circle id="c0020" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="962.600" cy="315.000" r="9.000"/>
+	<circle id="c0021" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="1006.600" cy="315.000" r="9.000"/>
+	<circle id="c0022" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="962.600" cy="389.533" r="9.000"/>
+	<circle id="c0023" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="1006.600" cy="389.533" r="9.000"/>
+	<circle id="c0024" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="962.600" cy="464.067" r="9.000"/>
+	<circle id="c0025" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="1006.600" cy="464.067" r="9.000"/>
+	<circle id="c0026" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="962.600" cy="538.600" r="9.000"/>
+	<circle id="c0027" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="1006.600" cy="538.600" r="9.000"/>
+	<polygon style="fill:none;stroke:#E6007E;stroke-miterlimit:10;" points="1030.600,69.400 1030.600,560.600 69.400,560.600 69.400,154.119 154.119,69.400 	"/>
+	<path id="MinimumContourClearSpace" style="opacity:0.5;fill-rule:evenodd;clip-rule:evenodd;fill:#E6007E;" d="M1084.000,16.000L1084.000,614.000L16.000,614.000L16.000,132.000L132.000,16.000z M1030.600,69.400L1030.600,560.600L69.400,560.600L69.400,154.119L154.119,69.400z"/>
 </g>
 <g id="VuMark-Description">
 	<g id="VuMark:ARStressFrame">

@@ -41,6 +41,18 @@ for need in ['VuMark:ARStressFrame', 'IDtype:numeric', 'IDlength:4', 'MaxID:15',
 VW, VH = W + 2 * M, H + 2 * M
 vb = f"0 0 {VW:g} {VH:g}"
 opts, hpts = " ".join(f(x, y) for x, y in outer), " ".join(f(x, y) for x, y in hole)
+# Feedback layer, as Vuforia's "Verify" script writes it (Duplo and PCB templates have it; Vuforia reads the
+# element centres -> bit-locations and the circle radius -> bit-radius from here; an empty layer gives a
+# database that the engine refuses with DATABASE_LOAD_ERROR).
+d = MIN_EDGE
+inner = [(W - d, d), (W - d, H - d), (d, H - d), (d, CH + d * (2 ** .5 - 1)), (CH + d * (2 ** .5 - 1), d)]
+ipts = " ".join(f(x, y) for x, y in inner)
+FB = 'style="fill:none;stroke:#E6007E;stroke-miterlimit:10;"'
+circles = [f'\t<circle id="c{i:04d}" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" '
+           f'cx="{elems[i][0] + EW/2 + M:.3f}" cy="{elems[i][1] + EH/2 + M:.3f}" r="{EW/4:.3f}"/>' for i in range(28)]
+feedback = "\n".join([f'\t<polygon {FB} points="{opts} \t"/>', *circles, f'\t<polygon {FB} points="{ipts} \t"/>',
+    f'\t<path id="MinimumContourClearSpace" style="opacity:0.5;fill-rule:evenodd;clip-rule:evenodd;fill:#E6007E;" '
+    f'd="M{opts.replace(" ", "L")}z M{ipts.replace(" ", "L")}z"/>'])
 svg = f'''<?xml version="1.0" encoding="utf-8"?>
 <!-- Generator: Adobe Illustrator 25.0.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
 <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
@@ -71,6 +83,7 @@ svg = f'''<?xml version="1.0" encoding="utf-8"?>
 <g id="VuMark-AsymmetryMarker">
 </g>
 <g id="VuMark-Feedback">
+{feedback}
 </g>
 {desc}</svg>
 '''
