@@ -15,16 +15,16 @@ if n != 1: raise SystemExit("no <title> in index.html")
 once("</head>", '<script>window.LAB_DEFER=true</script><script src="config.js"></script>\n</head>')   # lab.js starts the session after login
 once("const swap=Math.random()<.5", "const swap=(window.LAB_SWAP!=null)?window.LAB_SWAP:Math.random()<.5")  # same board types when resuming
 once("else run();", "else if(!window.LAB_DEFER)run();")
-once("</body>", '<script src="lab.js"></script>\n</body>')
+once("</body>", '<script src="strips.js"></script><script src="lab.js"></script>\n</body>')
 (here / "lab.html").write_text(s, encoding="utf-8")
 print("lab.html written")
 
-# guidance.html: preview of the AR guidance for briefing participants (no session, nothing saved)
+# guidance.html: headset practice page - a board with strips, guidance only through the HoloLens (no session, nothing saved)
 g = (here / "index.html").read_text(encoding="utf-8")
-g, n = re.subn(r"<title>.*?</title>", "<title>How the AR guidance looks</title>", g, count=1, flags=re.S)
+g, n = re.subn(r"<title>.*?</title>", "<title>Practise with the AR guidance</title>", g, count=1, flags=re.S)
 for old, new in [("</head>", "<script>window.LAB_DEFER=true</script>\n</head>"),
                  ("else run();", "else if(!window.LAB_DEFER)run();"),
-                 ("</body>", '<script src="guide.js"></script>\n</body>')]:
+                 ("</body>", '<script src="strips.js"></script><script src="guide.js"></script>\n</body>')]:
     if g.count(old) != 1: raise SystemExit(f"expected exactly one {old!r} in index.html")
     g = g.replace(old, new)
 (here / "guidance.html").write_text(g, encoding="utf-8")

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How the AR guidance looks</title>
+<title>Practise with the AR guidance</title>
 <style>
 :root{--bg:#eef0ee;--ink:#1c2226;--muted:#5f6970;--card:#fff;--line:#d5dad6;--accent:#1f5f8b;--danger:#c0392b;--ok:#2e7d4f;--warn:#b7791f}
 *{box-sizing:border-box}
@@ -693,6 +693,6 @@ function printManual(name){
 }
 if(P.get('manual'))printManual(['A','B','P'].includes(P.get('manual'))?P.get('manual'):'A');else if(!window.LAB_DEFER)run();
 </script>
-<script src="guide.js"></script>
+<script src="strips.js"></script><script src="guide.js"></script>
 </body>
 </html>
