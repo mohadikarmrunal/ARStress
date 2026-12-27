@@ -1,7 +1,8 @@
 """ARStress strip VuMark template (vertical, sits left/right of the board).
 Layout follows Vuforia's design rules and the layer structure of an Illustrator export that Vuforia accepted
 (DuploVuMark.svg): VuMark-* layers, 28 bright + 28 dark elements (ids b0000/d0000...), description groups
-IDtype:numeric / IDlength:4 / MaxID:10 / Elements:28 (copied from that file)."""
+IDtype:numeric / IDlength:4 / Elements:28 (copied from that file), MaxID raised from 10 to 15 (same 4 bits, same 28 elements).
+IDs: id = 4*type + 2*side + guidance, type A=0 B=1 P=2, side left=0 right=1, guidance off=0 on=1 -> 0..11."""
 import re, sys
 W, H = 120.0, 482.0             # strip size in board units (board = 780 x 482 -> 0.2769 mm per unit)
 BORDER = 26.0                   # >= 5% of the largest dimension (24.1)
@@ -35,6 +36,10 @@ desc = re.search(r'<g id="VuMark-Description".*?\n</g>\n', dup, re.S)
 if not desc: raise SystemExit("description layer not found")
 desc = desc.group(0).replace('id="VuMark:DuploVuMark"', 'id="VuMark:ARStressStrip"')
 if 'VuMark:ARStressStrip' not in desc: raise SystemExit("template name not found in description")
+# 12 IDs (3 board types x 2 sides x guidance on/off): max ID 15 still needs 4 bits -> 28 elements, like max ID 10
+desc = desc.replace('id="MaxID:10"', 'id="MaxID:15"')
+if 'id="MaxID:15"' not in desc or 'id="Elements:28"' not in desc or 'id="IDlength:4"' not in desc:
+    raise SystemExit("description values not as expected")
 
 def rects(prefix, fill):
     return "\n".join(f'\t<rect id="{prefix}{i:04d}" x="{x+M:.3f}" y="{y+M:.3f}" width="{w:.3f}" height="{h:.3f}" style="fill:{fill};"/>'
