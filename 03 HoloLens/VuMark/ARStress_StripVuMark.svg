@@ -1,83 +1,83 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ARStress strip VuMark template, written to the layer structure of Vuforia's Illustrator export -->
+<!-- Generator: Adobe Illustrator 25.0.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
 <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
-	 viewBox="0 0 144.0 506.0" xml:space="preserve">
+	 viewBox="0 0 144 506" style="enable-background:new 0 0 144 506;" xml:space="preserve">
 <g id="VuMark-UserData">
 </g>
 <g id="VuMark-Background">
-	<polygon points="85.538 38.000 106.000 38.000 106.000 468.000 38.000 468.000 38.000 85.538" style="fill:#FFFFFF;"/>
 </g>
 <g id="VuMark-BrightElements">
-	<rect id="b0000" x="43.000" y="90.538" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0001" x="74.000" y="90.538" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0002" x="43.000" y="117.357" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0003" x="74.000" y="117.357" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0004" x="43.000" y="144.176" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0005" x="74.000" y="144.176" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0006" x="43.000" y="170.994" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0007" x="74.000" y="170.994" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0008" x="43.000" y="197.813" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0009" x="74.000" y="197.813" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0010" x="43.000" y="224.632" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0011" x="74.000" y="224.632" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0012" x="43.000" y="251.451" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0013" x="74.000" y="251.451" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0014" x="43.000" y="278.269" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0015" x="74.000" y="278.269" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0016" x="43.000" y="305.088" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0017" x="74.000" y="305.088" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0018" x="43.000" y="331.907" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0019" x="74.000" y="331.907" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0020" x="43.000" y="358.725" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0021" x="74.000" y="358.725" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0022" x="43.000" y="385.544" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0023" x="74.000" y="385.544" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0024" x="43.000" y="412.363" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0025" x="74.000" y="412.363" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0026" x="43.000" y="439.181" width="27.000" height="23.819" style="fill:#ffffff;"/>
-	<rect id="b0027" x="74.000" y="439.181" width="27.000" height="23.819" style="fill:#ffffff;"/>
+	<polygon id="b0000" style="fill:#FFFFFF;" points="69.000,94.500 69.000,118.107 42.000,118.107 42.000,94.500 	"/>
+	<polygon id="b0001" style="fill:#FFFFFF;" points="102.000,94.500 102.000,118.107 75.000,118.107 75.000,94.500 	"/>
+	<polygon id="b0002" style="fill:#FFFFFF;" points="69.000,121.107 69.000,144.714 42.000,144.714 42.000,121.107 	"/>
+	<polygon id="b0003" style="fill:#FFFFFF;" points="102.000,121.107 102.000,144.714 75.000,144.714 75.000,121.107 	"/>
+	<polygon id="b0004" style="fill:#FFFFFF;" points="69.000,147.714 69.000,171.321 42.000,171.321 42.000,147.714 	"/>
+	<polygon id="b0005" style="fill:#FFFFFF;" points="102.000,147.714 102.000,171.321 75.000,171.321 75.000,147.714 	"/>
+	<polygon id="b0006" style="fill:#FFFFFF;" points="69.000,174.321 69.000,197.929 42.000,197.929 42.000,174.321 	"/>
+	<polygon id="b0007" style="fill:#FFFFFF;" points="102.000,174.321 102.000,197.929 75.000,197.929 75.000,174.321 	"/>
+	<polygon id="b0008" style="fill:#FFFFFF;" points="69.000,200.929 69.000,224.536 42.000,224.536 42.000,200.929 	"/>
+	<polygon id="b0009" style="fill:#FFFFFF;" points="102.000,200.929 102.000,224.536 75.000,224.536 75.000,200.929 	"/>
+	<polygon id="b0010" style="fill:#FFFFFF;" points="69.000,227.536 69.000,251.143 42.000,251.143 42.000,227.536 	"/>
+	<polygon id="b0011" style="fill:#FFFFFF;" points="102.000,227.536 102.000,251.143 75.000,251.143 75.000,227.536 	"/>
+	<polygon id="b0012" style="fill:#FFFFFF;" points="69.000,254.143 69.000,277.750 42.000,277.750 42.000,254.143 	"/>
+	<polygon id="b0013" style="fill:#FFFFFF;" points="102.000,254.143 102.000,277.750 75.000,277.750 75.000,254.143 	"/>
+	<polygon id="b0014" style="fill:#FFFFFF;" points="69.000,280.750 69.000,304.357 42.000,304.357 42.000,280.750 	"/>
+	<polygon id="b0015" style="fill:#FFFFFF;" points="102.000,280.750 102.000,304.357 75.000,304.357 75.000,280.750 	"/>
+	<polygon id="b0016" style="fill:#FFFFFF;" points="69.000,307.357 69.000,330.964 42.000,330.964 42.000,307.357 	"/>
+	<polygon id="b0017" style="fill:#FFFFFF;" points="102.000,307.357 102.000,330.964 75.000,330.964 75.000,307.357 	"/>
+	<polygon id="b0018" style="fill:#FFFFFF;" points="69.000,333.964 69.000,357.571 42.000,357.571 42.000,333.964 	"/>
+	<polygon id="b0019" style="fill:#FFFFFF;" points="102.000,333.964 102.000,357.571 75.000,357.571 75.000,333.964 	"/>
+	<polygon id="b0020" style="fill:#FFFFFF;" points="69.000,360.571 69.000,384.179 42.000,384.179 42.000,360.571 	"/>
+	<polygon id="b0021" style="fill:#FFFFFF;" points="102.000,360.571 102.000,384.179 75.000,384.179 75.000,360.571 	"/>
+	<polygon id="b0022" style="fill:#FFFFFF;" points="69.000,387.179 69.000,410.786 42.000,410.786 42.000,387.179 	"/>
+	<polygon id="b0023" style="fill:#FFFFFF;" points="102.000,387.179 102.000,410.786 75.000,410.786 75.000,387.179 	"/>
+	<polygon id="b0024" style="fill:#FFFFFF;" points="69.000,413.786 69.000,437.393 42.000,437.393 42.000,413.786 	"/>
+	<polygon id="b0025" style="fill:#FFFFFF;" points="102.000,413.786 102.000,437.393 75.000,437.393 75.000,413.786 	"/>
+	<polygon id="b0026" style="fill:#FFFFFF;" points="69.000,440.393 69.000,464.000 42.000,464.000 42.000,440.393 	"/>
+	<polygon id="b0027" style="fill:#FFFFFF;" points="102.000,440.393 102.000,464.000 75.000,464.000 75.000,440.393 	"/>
 </g>
 <g id="VuMark-ClearSpace">
-	<rect x="0" y="0" width="144.0" height="506.0" style="fill:#FFFFFF;"/>
+	<rect style="fill:#FFFFFF;" width="144" height="506"/>
 </g>
 <g id="VuMark-Border">
-	<path style="fill:#231f20;fill-rule:evenodd;" d="M64.000 12.000 132.000 12.000 132.000 494.000 12.000 494.000 12.000 64.000 Z M85.538 38.000 106.000 38.000 106.000 468.000 38.000 468.000 38.000 85.538 Z"/>
+	<polygon points="132.000,12.000 132.000,494.000 12.000,494.000 12.000,68.000 68.000,12.000 	"/>
 </g>
 <g id="VuMark-DarkElements">
-	<rect id="d0000" x="43.000" y="90.538" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0001" x="74.000" y="90.538" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0002" x="43.000" y="117.357" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0003" x="74.000" y="117.357" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0004" x="43.000" y="144.176" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0005" x="74.000" y="144.176" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0006" x="43.000" y="170.994" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0007" x="74.000" y="170.994" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0008" x="43.000" y="197.813" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0009" x="74.000" y="197.813" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0010" x="43.000" y="224.632" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0011" x="74.000" y="224.632" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0012" x="43.000" y="251.451" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0013" x="74.000" y="251.451" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0014" x="43.000" y="278.269" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0015" x="74.000" y="278.269" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0016" x="43.000" y="305.088" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0017" x="74.000" y="305.088" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0018" x="43.000" y="331.907" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0019" x="74.000" y="331.907" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0020" x="43.000" y="358.725" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0021" x="74.000" y="358.725" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0022" x="43.000" y="385.544" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0023" x="74.000" y="385.544" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0024" x="43.000" y="412.363" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0025" x="74.000" y="412.363" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0026" x="43.000" y="439.181" width="27.000" height="23.819" style="fill:#231f20;"/>
-	<rect id="d0027" x="74.000" y="439.181" width="27.000" height="23.819" style="fill:#231f20;"/>
+	<polygon id="d0000" points="69.000,94.500 69.000,118.107 42.000,118.107 42.000,94.500 	"/>
+	<polygon id="d0001" points="102.000,94.500 102.000,118.107 75.000,118.107 75.000,94.500 	"/>
+	<polygon id="d0002" points="69.000,121.107 69.000,144.714 42.000,144.714 42.000,121.107 	"/>
+	<polygon id="d0003" points="102.000,121.107 102.000,144.714 75.000,144.714 75.000,121.107 	"/>
+	<polygon id="d0004" points="69.000,147.714 69.000,171.321 42.000,171.321 42.000,147.714 	"/>
+	<polygon id="d0005" points="102.000,147.714 102.000,171.321 75.000,171.321 75.000,147.714 	"/>
+	<polygon id="d0006" points="69.000,174.321 69.000,197.929 42.000,197.929 42.000,174.321 	"/>
+	<polygon id="d0007" points="102.000,174.321 102.000,197.929 75.000,197.929 75.000,174.321 	"/>
+	<polygon id="d0008" points="69.000,200.929 69.000,224.536 42.000,224.536 42.000,200.929 	"/>
+	<polygon id="d0009" points="102.000,200.929 102.000,224.536 75.000,224.536 75.000,200.929 	"/>
+	<polygon id="d0010" points="69.000,227.536 69.000,251.143 42.000,251.143 42.000,227.536 	"/>
+	<polygon id="d0011" points="102.000,227.536 102.000,251.143 75.000,251.143 75.000,227.536 	"/>
+	<polygon id="d0012" points="69.000,254.143 69.000,277.750 42.000,277.750 42.000,254.143 	"/>
+	<polygon id="d0013" points="102.000,254.143 102.000,277.750 75.000,277.750 75.000,254.143 	"/>
+	<polygon id="d0014" points="69.000,280.750 69.000,304.357 42.000,304.357 42.000,280.750 	"/>
+	<polygon id="d0015" points="102.000,280.750 102.000,304.357 75.000,304.357 75.000,280.750 	"/>
+	<polygon id="d0016" points="69.000,307.357 69.000,330.964 42.000,330.964 42.000,307.357 	"/>
+	<polygon id="d0017" points="102.000,307.357 102.000,330.964 75.000,330.964 75.000,307.357 	"/>
+	<polygon id="d0018" points="69.000,333.964 69.000,357.571 42.000,357.571 42.000,333.964 	"/>
+	<polygon id="d0019" points="102.000,333.964 102.000,357.571 75.000,357.571 75.000,333.964 	"/>
+	<polygon id="d0020" points="69.000,360.571 69.000,384.179 42.000,384.179 42.000,360.571 	"/>
+	<polygon id="d0021" points="102.000,360.571 102.000,384.179 75.000,384.179 75.000,360.571 	"/>
+	<polygon id="d0022" points="69.000,387.179 69.000,410.786 42.000,410.786 42.000,387.179 	"/>
+	<polygon id="d0023" points="102.000,387.179 102.000,410.786 75.000,410.786 75.000,387.179 	"/>
+	<polygon id="d0024" points="69.000,413.786 69.000,437.393 42.000,437.393 42.000,413.786 	"/>
+	<polygon id="d0025" points="102.000,413.786 102.000,437.393 75.000,437.393 75.000,413.786 	"/>
+	<polygon id="d0026" points="69.000,440.393 69.000,464.000 42.000,464.000 42.000,440.393 	"/>
+	<polygon id="d0027" points="102.000,440.393 102.000,464.000 75.000,464.000 75.000,440.393 	"/>
 </g>
 <g id="VuMark-Origin">
-	<circle style="fill:none;stroke:#EC008C;stroke-width:0.75;stroke-miterlimit:10;" cx="72.000" cy="253.000" r="10"/>
+	
+		<circle id="VuMark_Origin_Locator" style="fill:none;stroke:#E6007E;stroke-width:0.75;stroke-miterlimit:10;" cx="72.000" cy="253.000" r="10"/>
 </g>
 <g id="VuMark-Contour">
-	<polygon style="fill:none;stroke:#EC008C;stroke-miterlimit:10;" points="64.000 12.000 132.000 12.000 132.000 494.000 12.000 494.000 12.000 64.000"/>
+	<polygon id="contour" style="fill:none;stroke:#E6007E;stroke-miterlimit:10;" points="132.000,12.000 132.000,494.000 12.000,494.000 12.000,68.000 68.000,12.000 	"/>
 </g>
 <g id="VuMark-AsymmetryMarker">
 </g>
