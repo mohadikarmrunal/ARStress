@@ -18,13 +18,13 @@
 
   function draw() {
     const fam = makeFamily(S0.type, SEEDS[S0.type]);
-    const board = boardSVG(fam, makeBoard(fam, S0.no), { overlay: onscreen, boardNo: S0.no });
+    const board = boardSVG(fam, makeBoard(fam, S0.no), { overlay: onscreen, holo: true, boardNo: S0.no });
     const btn = (id, label, on) => `<button id="${id}" class="${on ? 'on' : ''}">${label}</button>`;
     show(`<div class="gp">
       <h1>Practise with the AR guidance</h1>
       <p class="lead">${onscreen
         ? 'The light blue marks show the guidance as the HoloLens draws it. Here it is on the screen, for a briefing without a headset.'
-        : 'Put on the HoloLens and start the app. Look at the board from about arm’s length: the guidance appears on it in light blue. The small dot at the edge of your view turns green when the board is recognised.'}</p>
+        : 'Put on the HoloLens and start the app. Look at the board from about arm’s length: the guidance appears on it in light blue. The small dot at the edge of your view turns green when the board is recognised by its black frame.'}</p>
       <div class="bar">
         ${btn('tA', 'Board type A', S0.type === 'A')}${btn('tB', 'Board type B', S0.type === 'B')}${btn('tP', 'Practice board', S0.type === 'P')}
         <button id="next">Another board</button>
