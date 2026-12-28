@@ -81,11 +81,11 @@ namespace ARStress.BoardInspection
                 Debug.Log($"[StudyController] VuMark template {templateName} from {databasePath} ready, size {template.GetSize()}");
                 try
                 {
-                    var d = VuforiaBehaviour.Instance.ObserverFactory.CreateVuMarkBehaviour("Vuforia/Duplo_VuMark.xml", "DuploM");
-                    d.gameObject.name = "VuMark_DuploTest";
-                    Debug.Log($"[Test] Duplo test VuMark ready, size {d.GetSize()}");
+                    var d = VuforiaBehaviour.Instance.ObserverFactory.CreateVuMarkBehaviour("Vuforia/PCB_Check.xml", "PCB_Check");
+                    d.gameObject.name = "VuMark_PCBTest";
+                    Debug.Log($"[Test] PCB_Check test VuMark ready, size {d.GetSize()}");
                 }
-                catch (Exception e) { Debug.LogWarning("[Test] Duplo test VuMark not loaded: " + e.Message); }
+                catch (Exception e) { Debug.LogWarning("[Test] PCB_Check test VuMark not loaded: " + e.Message); }
             }
             catch (Exception e)
             {
@@ -116,7 +116,7 @@ namespace ARStress.BoardInspection
             {
                 if (vm == null || vm.InstanceId == null) continue;
                 if (vm.TargetStatus.Status != Status.TRACKED) continue;          // seen right now, not just remembered
-                if (vm.TargetName == "DuploM") { anySeen = true; ShowTestSquare(vm); continue; }   // Illustrator-made test marker
+                if (vm.TargetName == "PCB_Check") { anySeen = true; ShowTestSquare(vm); continue; }   // Illustrator-made test marker
                 int id = (int)vm.InstanceId.NumericValue;
                 int typeIndex = id / 2;
                 if (typeIndex < 0 || typeIndex >= Types.Length) { Debug.LogWarning("[StudyController] Unknown frame ID " + id); continue; }
@@ -150,7 +150,7 @@ namespace ARStress.BoardInspection
             State = anySeen ? AppState.Found : (cameraLive ? AppState.Looking : AppState.NoCamera);
         }
 
-        // ---- test marker (Duplo VuMark): a green square on it, to check recognition on the monitor ----
+        // ---- test marker (PCB_Check VuMark, Illustrator-made): a green square on it, to check recognition on the monitor ----
         GameObject testSquare;
         float testLastSeen = -10f;
         void ShowTestSquare(VuMarkBehaviour vm)
@@ -162,10 +162,10 @@ namespace ARStress.BoardInspection
                 Destroy(testSquare.GetComponent<Collider>());
                 var m = new Material(Shader.Find("Sprites/Default")); m.color = new Color(0.2f, 1f, 0.35f, 0.55f);
                 testSquare.GetComponent<Renderer>().sharedMaterial = m;
-                Debug.Log("[Test] Duplo marker SEEN, id " + (vm.InstanceId != null ? vm.InstanceId.StringValue : "?"));
+                Debug.Log("[Test] PCB_Check marker SEEN, id " + (vm.InstanceId != null ? vm.InstanceId.NumericValue.ToString() : "?"));
             }
             testSquare.transform.SetPositionAndRotation(vm.transform.position, vm.transform.rotation * Quaternion.Euler(90f, 0f, 0f));
-            testSquare.transform.localScale = Vector3.one * 0.15f;
+            testSquare.transform.localScale = new Vector3(0.15f, 0.06443f, 1f);   // quad X = marker width, quad Y -> marker depth after the 90 deg turn
             testSquare.SetActive(true);
             testLastSeen = Time.time;
         }
