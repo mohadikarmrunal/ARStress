@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" x="0px" y="0px" viewBox="0 0 601 258.143" style="enable-background:new 0 0 601 258.143;" xml:space="preserve">
+<g id="VuMark-ClearSpace">
+	<rect x="0.5" y="0.5" style="fill:#FFFFFF;stroke:#000000;stroke-miterlimit:10;" width="600" height="257.143" />
+</g>
+<g id="VuMark-Border">
+	<rect x="51.804" y="21.929" style="stroke:#000000;stroke-miterlimit:10;" width="500" height="214.286" />
+</g>
+<g id="VuMark-DarkElements">
+	<rect id="d0002" x="124.595" y="160.724" style="stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="d0003" x="163.865" y="160.724" style="stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="d0007" x="163.865" y="62.441" style="stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="d0008" x="163.865" y="111.583" style="stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="d0009" x="204.077" y="62.441" style="stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="d0011" x="204.486" y="160.724" style="stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="d0013" x="245.108" y="160.724" style="stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="d0015" x="284.378" y="62.441" style="stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="d0016" x="324.71" y="160.724" style="stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="d0022" x="407.204" y="160.724" style="stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="d0024" x="446.475" y="160.724" style="stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="d0027" x="486.902" y="62.441" style="stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="d0029" x="486.902" y="160.724" style="stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	</g>
+<g id="VuMark-BrightElements">
+	<rect id="b0000" x="82.92" y="111.641" style="fill:#FFFFFF;stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="b0001" x="82.92" y="160.782" style="fill:#FFFFFF;stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="b0004" x="82.92" y="62.499" style="fill:#FFFFFF;stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="b0005" x="124.503" y="62.499" style="fill:#FFFFFF;stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="b0006" x="124.503" y="111.641" style="fill:#FFFFFF;stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="b0010" x="204.201" y="111.641" style="fill:#FFFFFF;stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="b0012" x="244.197" y="62.499" style="fill:#FFFFFF;stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="b0014" x="284.287" y="160.782" style="fill:#FFFFFF;stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="b0017" x="324.619" y="62.499" style="fill:#FFFFFF;stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+<rect id="b0018" x="365.529" y="62.499" style="fill:#FFFFFF;stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="b0019" x="365.529" y="111.641" style="fill:#FFFFFF;stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="b0020" x="366.131" y="160.782" style="fill:#FFFFFF;stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="b0021" x="407.113" y="62.499" style="fill:#FFFFFF;stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="b0023" x="407.113" y="111.641" style="fill:#FFFFFF;stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="b0025" x="446.384" y="111.641" style="fill:#FFFFFF;stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="b0026" x="446.384" y="62.499" style="fill:#FFFFFF;stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	<rect id="b0028" x="486.811" y="111.641" style="fill:#FFFFFF;stroke:#000000;stroke-miterlimit:10;" width="30" height="30" />
+	</g>
+<g id="VuMark-Background">
+</g>
+</svg>

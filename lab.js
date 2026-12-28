@@ -2,7 +2,7 @@
    - Participants log in with a code. The database (Supabase, see config.js) returns the code's treatment and slot,
      and the last save if the session broke off: finished steps are skipped and the interrupted step starts again.
    - Saves the session to the database after every step and in full at the end (backup download if that fails).
-   - The VuMark board frame and the fixed real board size come from strips.js (shared with guidance.html).
+   - The VuMark strip next to each board and the fixed real board size come from strips.js (shared with guidance.html).
    - Experimenter test run without login: add ?tester to the address (original settings screen, saved without a code).
    - If opened from the local study server instead, it also links to the HoloLens over WebSocket.
 */

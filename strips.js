@@ -1,29 +1,35 @@
-/* Board frame (Vuforia VuMark) and real board size, shared by lab.html (the study) and guidance.html (headset practice).
-   - Every board sits inside a VuMark frame (vumark/frame_<id>.svg, made by Vuforia from ARStress_FrameVuMark).
-     The frame's ID tells the HoloLens the board type and whether to show guidance, so it decides offline:
+/* Board marker (Vuforia VuMark) and real board size, shared by lab.html (the study) and guidance.html (headset practice).
+   - Every board has a VuMark strip standing upright on its LEFT (vumark/ARStress_VuMark_<id>.svg: database ARStress_VuMark,
+     template PCB_Check, made in Illustrator; the TUM logo in its background layer is removed, Vuforia ignores that layer).
+     The marker ID tells the HoloLens the board type and whether to show guidance, so it decides offline:
        id = 2*type + guidance   (type A=0, B=1, practice P=2; guidance off=0, on=1)
      Boards being worked on: guidance = what the study shows on that board (opt.overlay). Other boards: opt.holo.
    - Boards being worked on never show the guidance on screen (it comes from the HoloLens).
    - Draws every board at the same real width (BOARD_MM) whatever the browser zoom or window size, using the monitor's
      pixel size (mm per pixel). Default: Fujitsu 24" at 1920x1080. Other screens: add ?mmpx=<value>.
    - A page can listen to boards being worked on with window.LAB_ON_BOARD = (fam, opt) => {...}.
-   Geometry (board units; board 780 x 482) -> must match make_frame_vumark.py and StudyController.cs:
-     frame SVG 1100 x 630 incl. clear space, board at (160, 74); board centre = VuMark origin. */
+   Geometry (board units; board 780 x 482 = 216 x 133.5 mm) -> must match StudyController.cs:
+     marker SVG 601 x 258.143 incl. clear space, turned 90 deg anticlockwise, drawn 482 x 207.03 (as tall as the board),
+     then a gap of GAP, then the board. Marker centre -> board centre = MW/2 + GAP + W/2 = 515.5 units = 142.76 mm. */
 (function () {
-  const W = 780, H = 482, FW = 1100, FH = 630, BX = 160, BY = 74, BOARD_MM = 216;
+  const W = 780, H = 482, BOARD_MM = 216;
+  const MW = H * 258.143 / 601, GAP = 22;            // marker width once upright (207.03), gap to the board (6.1 mm)
+  const BX = MW + GAP, FW = BX + W, FH = H;
   const mmpx = parseFloat(new URLSearchParams(location.search).get('mmpx')) || 0.2767;
   const TYPE = { A: 0, B: 1, P: 2 };
-  const frameId = (name, on) => 2 * (TYPE[name] !== undefined ? TYPE[name] : 0) + (on ? 1 : 0);
+  const markerId = (name, on) => 2 * (TYPE[name] !== undefined ? TYPE[name] : 0) + (on ? 1 : 0);
 
   const origBoard = boardSVG;
   boardSVG = function (fam, b, opt = {}) {
     const live = !!opt.interactive;
     const inner = origBoard(fam, b, live ? { ...opt, overlay: false } : opt);
     if (live && typeof window.LAB_ON_BOARD === 'function') window.LAB_ON_BOARD(fam, opt);
-    const id = frameId(fam.name, live ? !!opt.overlay : !!opt.holo);
-    const nested = inner.replace('<svg ', `<svg x="${BX}" y="${BY}" width="${W}" height="${H}" `);
-    return `<svg class="labboard${live ? ' live' : ''}" data-vumark="${id}" viewBox="0 0 ${FW} ${FH}" xmlns="http://www.w3.org/2000/svg">` +
-      `<image href="vumark/frame_${id}.svg" x="0" y="0" width="${FW}" height="${FH}"/>` + nested + `</svg>`;
+    const id = markerId(fam.name, live ? !!opt.overlay : !!opt.holo);
+    const nested = inner.replace('<svg ', `<svg x="${BX.toFixed(3)}" y="0" width="${W}" height="${H}" `);
+    // marker drawn H long x MW high, then turned 90 deg anticlockwise: its right edge points up, its top points left
+    return `<svg class="labboard${live ? ' live' : ''}" data-vumark="${id}" viewBox="0 0 ${FW.toFixed(3)} ${FH}" xmlns="http://www.w3.org/2000/svg">` +
+      `<g transform="translate(0 ${H}) rotate(-90)"><image href="vumark/ARStress_VuMark_${id}.svg" x="0" y="0" width="${H}" height="${MW.toFixed(3)}" preserveAspectRatio="none"/></g>` +
+      nested + `</svg>`;
   };
 
   const st = document.createElement('style');
@@ -36,6 +42,6 @@
     '.work:has(svg.labboard)~.actions{justify-content:center;text-align:center}';
   document.head.appendChild(st);
   const fixWidth = () => document.documentElement.style.setProperty('--board-css-px',
-    (BOARD_MM * FW / W / (mmpx * (window.devicePixelRatio || 1))).toFixed(1) + 'px');   // whole frame, so the board is BOARD_MM wide
+    (BOARD_MM * FW / W / (mmpx * (window.devicePixelRatio || 1))).toFixed(1) + 'px');   // marker + gap + board, so the board is BOARD_MM wide
   fixWidth(); window.addEventListener('resize', fixWidth);   // zooming changes devicePixelRatio and fires resize
 })();

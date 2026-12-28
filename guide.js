@@ -1,5 +1,5 @@
 /* Headset practice page (guidance.html, built from index.html by make_lab.py).
-   Shows ONE board (type A, frame ID 1 = guidance on) in its VuMark frame, at the same real size as in the study, but WITHOUT guidance on the screen.
+   Shows ONE board (type A, marker ID 1 = guidance on) with its VuMark strip on the left, at the same real size as in the study, but WITHOUT guidance on the screen.
    Wearing the HoloLens with the app running, the guidance appears on the board, so people can get used to it.
    Add ?onscreen to the address to draw the guidance on the screen instead (for briefing without a headset). */
 (function () {
@@ -23,7 +23,7 @@
       <h1>Practise with the AR guidance</h1>
       <p class="lead">${onscreen
         ? 'The light blue marks show the guidance as the HoloLens draws it. Here it is on the screen, for a briefing without a headset.'
-        : 'Put on the HoloLens and start the app. Look at the board from about arm’s length: the guidance appears on it in light blue. The small dot at the edge of your view turns green when the board is recognised by its black frame.'}</p>
+        : 'Put on the HoloLens and start the app. Look at the board from about arm’s length: the guidance appears on it in light blue. The small dot at the edge of your view turns green when the board is recognised by the black strip on its left.'}</p>
       <div class="boardwrap">${board}</div>
       <p class="note">Numbered areas split the board into six parts. Outlines show where each part should be (an empty outline: a part is missing).
         Arrows show which way capacitors, diodes and chips should face. Colour bands show each resistor's correct colours.
