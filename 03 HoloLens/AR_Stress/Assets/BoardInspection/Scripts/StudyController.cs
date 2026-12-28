@@ -29,8 +29,8 @@ namespace ARStress.BoardInspection
         public Vector2 boardFromMarker = new Vector2(0f, -0.14276f);
         [Tooltip("Marker centre seen from the VuMark origin (metres, marker x / z). Origin (299.457, 127.083) vs centre (300.5, 129.07) in SVG units of 0.222 mm.")]
         public Vector2 markerOriginOffset = new Vector2(0.000232f, -0.000442f);
-        [Tooltip("Seconds the guidance stays after the marker was last seen.")]
-        public float holdSeconds = 0.3f;
+        [Tooltip("Seconds the guidance stays after the marker was last seen directly (TRACKED). On HoloLens a marker in view switches between TRACKED and EXTENDED_TRACKED, so this bridges the gaps.")]
+        public float holdSeconds = 1.5f;
 
         public StudyLink link;
 
@@ -46,6 +46,7 @@ namespace ARStress.BoardInspection
             public BoardOverlay overlay;
             public bool shown;
             public float lastSeen = -10f;
+            public float lastDirect = -10f;
         }
 
         readonly Dictionary<string, Board> boards = new Dictionary<string, Board>();
@@ -115,12 +116,16 @@ namespace ARStress.BoardInspection
             foreach (var vm in VuforiaBehaviour.Instance.World.GetObserverBehaviours<VuMarkBehaviour>())
             {
                 if (vm == null || vm.InstanceId == null) continue;
-                if (vm.TargetStatus.Status != Status.TRACKED) continue;          // seen right now, not just remembered
+                var st = vm.TargetStatus.Status;
+                if (st != Status.TRACKED && st != Status.EXTENDED_TRACKED) continue;
+                bool direct = st == Status.TRACKED;                             // seen in this camera frame
                 int id = (int)vm.InstanceId.NumericValue;
                 int typeIndex = id / 2;
                 if (typeIndex < 0 || typeIndex >= Types.Length) { Debug.LogWarning("[StudyController] Unknown marker ID " + id); continue; }
                 bool guidance = (id % 2) == 1;
                 var b = boards[Types[typeIndex]];
+                if (!direct && Time.time - b.lastDirect > holdSeconds) continue;   // only remembered for too long: ignore
+                if (direct) b.lastDirect = Time.time;
                 anySeen = true;
 
                 // Board centre: fixed offset from the marker, in the marker's plane (unit axes, so the marker's scale doesn't matter).
@@ -131,7 +136,7 @@ namespace ARStress.BoardInspection
                 b.overlay.transform.SetPositionAndRotation(centre, Quaternion.LookRotation(-t.up, t.right));
                 b.overlay.transform.localScale = Vector3.one;
 
-                if (guidance) b.lastSeen = Time.time;
+                if (guidance) { if (direct) b.lastSeen = Time.time; }
                 else b.lastSeen = -10f;                                          // marker says "off": hide at once
 
                 string key = Types[typeIndex] + (guidance ? "+" : "-");
@@ -144,6 +149,7 @@ namespace ARStress.BoardInspection
                 if (want == b.shown) continue;
                 b.shown = want;
                 b.overlay.SetVisible(want);
+                Debug.Log($"[Guidance] board {b.type} {(want ? "SHOWN" : "hidden")} at {b.overlay.transform.position} (camera at {Camera.main?.transform.position})");
                 SendEvent(want ? "guidance_shown" : "guidance_hidden", b.type, want);
             }
             if (!anySeen && lastSeenKey != "") lastSeenKey = "";

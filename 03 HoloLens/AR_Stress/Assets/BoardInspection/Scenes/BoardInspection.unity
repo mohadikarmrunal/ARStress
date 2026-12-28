@@ -158,7 +158,7 @@ MonoBehaviour:
   boardWidth: 0.216
   boardFromMarker: {x: 0, y: -0.14276}
   markerOriginOffset: {x: 0.000232, y: -0.000442}
-  holdSeconds: 0.3
+  holdSeconds: 1.5
   link: {fileID: 434185322}
 --- !u!114 &434185322
 MonoBehaviour:
