@@ -1,3 +1,23 @@
+# VuMark used in the study: ARStress_VuMark (template PCB_Check)
+
+**Current marker (Dec 2026).** Vuforia database `ARStress_VuMark` (Target Manager), one VuMark target `PCB_Check`
+(numeric, ID length 6, max ID 50), designed in Adobe Illustrator with Vuforia's VuMark Designer scripts in Nov 2024.
+It is recognised from the lab monitor by the HoloLens 2 (tested 28 Dec 2026).
+
+- `ARStress_VuMark/ARStress_VuMark_<id>.svg`: instances 0-5 from Target Manager with the TUM logo removed from the
+  `VuMark-Background` layer (Vuforia ignores that layer, so recognition is unchanged). The website uses the same files
+  (`gh-pages: vumark/`).
+- IDs: `id = 2*type + guidance`, type A=0, B=1, practice P=2; guidance off=0 / on=1.
+- On screen (strips.js): the marker stands upright to the LEFT of each board, as tall as the board (133.5 mm), turned
+  90 deg anticlockwise; gap 6.1 mm; board centre 142.76 mm right of the marker centre. StudyController.cs uses the same numbers.
+- Unity: `Assets/StreamingAssets/Vuforia/ARStress_VuMark.dat/.xml`; the .xml size is set to the on-screen size,
+  `0.133477 0.057331` m (the .dat is signed by Vuforia and must not be edited).
+
+**Superseded:** the frame VuMark below (`make_frame_vumark.py`, `ARStress_FrameVuMark.svg`) was accepted by Target
+Manager but is never detected by the HoloLens. It was written without Illustrator. Kept for the record only.
+
+---
+
 # Strip VuMark
 
 `ARStress_StripVuMark.svg` is the VuMark template for the strips left and right of each board
