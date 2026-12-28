@@ -1,11 +1,14 @@
-// Ties the HoloLens app together (VuMark version):
-// - every board on the lab page sits inside a Vuforia VuMark frame (database ARStress_Strips, template arstress_framevumark);
-// - the frame's ID says the board type and whether guidance is on:  id = 2*type + guidance  (type A=0, B=1, P=2),
+// Ties the HoloLens app together:
+// - every board on the lab page has a Vuforia VuMark strip standing upright on its LEFT
+//   (database ARStress_VuMark, template PCB_Check; website: strips.js);
+// - the marker's ID says the board type and whether guidance is on:  id = 2*type + guidance  (type A=0, B=1, P=2),
 //   so the app decides by itself, without any network connection;
-// - the frame's origin is the board's centre, so the guidance (BoardOverlay) is placed there, at the board's real size;
-// - guidance shows only while the frame is actually seen (with a short hold), so it can't linger when the next board appears;
-// - reports a simple state for the StatusDot and sends events to StudyLink (if connected) for logging.
-// Must match make_frame_vumark.py / strips.js: frame 1100 x 630 units incl. clear space = 0.3046 m wide, board 780 units = 0.216 m.
+// - the board sits at a fixed place next to the marker, so the guidance (BoardOverlay) is placed there, at real size;
+// - guidance shows only while the marker is actually seen (with a short hold), so it can't linger when the next board appears;
+// - reports a simple state for the StatusDot, logs a camera check every 5 s, and sends events to StudyLink (if connected).
+// Geometry must match strips.js: marker SVG 601 x 258.143 drawn 133.477 mm long (= board height), turned 90 deg
+// anticlockwise (its +X points up the screen, its top points left); board 216 mm wide, its centre 142.76 mm to the
+// right of the marker's centre. The VuMark origin is 1 / 2 SVG units off the marker's centre (see markerOriginOffset).
 
 using System;
 using System.Collections.Generic;
@@ -17,12 +20,16 @@ namespace ARStress.BoardInspection
     public class StudyController : MonoBehaviour
     {
         [Header("VuMark database (StreamingAssets)")]
-        public string databasePath = "Vuforia/ARStress_Strips.xml";
-        public string templateName = "arstress_framevumark";
+        public string databasePath = "Vuforia/ARStress_VuMark.xml";
+        public string templateName = "PCB_Check";
 
         [Tooltip("Real width of the board on the monitor in metres (BOARD_MM in strips.js).")]
         public float boardWidth = 0.216f;
-        [Tooltip("Seconds the guidance stays after the frame was last seen.")]
+        [Tooltip("Board centre seen from the marker centre, along the marker's own axes (metres): x = marker right (= screen up), z = marker top (= screen left).")]
+        public Vector2 boardFromMarker = new Vector2(0f, -0.14276f);
+        [Tooltip("Marker centre seen from the VuMark origin (metres, marker x / z). Origin (299.457, 127.083) vs centre (300.5, 129.07) in SVG units of 0.222 mm.")]
+        public Vector2 markerOriginOffset = new Vector2(0.000232f, -0.000442f);
+        [Tooltip("Seconds the guidance stays after the marker was last seen.")]
         public float holdSeconds = 0.3f;
 
         public StudyLink link;
@@ -76,16 +83,9 @@ namespace ARStress.BoardInspection
             try
             {
                 template = VuforiaBehaviour.Instance.ObserverFactory.CreateVuMarkBehaviour(databasePath, templateName);
-                template.gameObject.name = "VuMark_Frame";
+                template.gameObject.name = "VuMark_Board";
                 State = AppState.Looking;
                 Debug.Log($"[StudyController] VuMark template {templateName} from {databasePath} ready, size {template.GetSize()}");
-                try
-                {
-                    var d = VuforiaBehaviour.Instance.ObserverFactory.CreateVuMarkBehaviour("Vuforia/PCB_Check.xml", "PCB_Check");
-                    d.gameObject.name = "VuMark_PCBTest";
-                    Debug.Log($"[Test] PCB_Check test VuMark ready, size {d.GetSize()}");
-                }
-                catch (Exception e) { Debug.LogWarning("[Test] PCB_Check test VuMark not loaded: " + e.Message); }
             }
             catch (Exception e)
             {
@@ -116,25 +116,26 @@ namespace ARStress.BoardInspection
             {
                 if (vm == null || vm.InstanceId == null) continue;
                 if (vm.TargetStatus.Status != Status.TRACKED) continue;          // seen right now, not just remembered
-                if (vm.TargetName == "PCB_Check") { anySeen = true; ShowTestSquare(vm); continue; }   // Illustrator-made test marker
                 int id = (int)vm.InstanceId.NumericValue;
                 int typeIndex = id / 2;
-                if (typeIndex < 0 || typeIndex >= Types.Length) { Debug.LogWarning("[StudyController] Unknown frame ID " + id); continue; }
+                if (typeIndex < 0 || typeIndex >= Types.Length) { Debug.LogWarning("[StudyController] Unknown marker ID " + id); continue; }
                 bool guidance = (id % 2) == 1;
                 var b = boards[Types[typeIndex]];
                 anySeen = true;
 
-                // Board centre = VuMark origin; overlay XY plane -> VuMark XZ plane, facing the viewer (+Z = image top).
-                b.overlay.transform.SetPositionAndRotation(
-                    vm.transform.TransformPoint(Vector3.up * 0.001f / Mathf.Max(1e-6f, vm.transform.lossyScale.y)),
-                    vm.transform.rotation * Quaternion.Euler(90f, 0f, 0f));
+                // Board centre: fixed offset from the marker, in the marker's plane (unit axes, so the marker's scale doesn't matter).
+                var t = vm.transform;
+                Vector2 o = markerOriginOffset + boardFromMarker;
+                Vector3 centre = t.position + t.right * o.x + t.forward * o.y + t.up * 0.001f;
+                // Overlay: faces the viewer (forward = into the screen), its up = board top = marker +X (the marker stands turned).
+                b.overlay.transform.SetPositionAndRotation(centre, Quaternion.LookRotation(-t.up, t.right));
                 b.overlay.transform.localScale = Vector3.one;
 
                 if (guidance) b.lastSeen = Time.time;
-                else b.lastSeen = -10f;                                          // frame says "off": hide at once
+                else b.lastSeen = -10f;                                          // marker says "off": hide at once
 
                 string key = Types[typeIndex] + (guidance ? "+" : "-");
-                if (key != lastSeenKey) { lastSeenKey = key; SendEvent("frame_seen", Types[typeIndex], guidance); Debug.Log($"[StudyController] Frame ID {id}: board {Types[typeIndex]}, guidance {(guidance ? "on" : "off")}"); }
+                if (key != lastSeenKey) { lastSeenKey = key; SendEvent("marker_seen", Types[typeIndex], guidance); Debug.Log($"[StudyController] Marker ID {id}: board {Types[typeIndex]}, guidance {(guidance ? "on" : "off")}"); }
             }
 
             foreach (var b in boards.Values)
@@ -145,29 +146,8 @@ namespace ARStress.BoardInspection
                 b.overlay.SetVisible(want);
                 SendEvent(want ? "guidance_shown" : "guidance_hidden", b.type, want);
             }
-            if (!anySeen && lastSeenKey != "" ) lastSeenKey = "";
-            if (testSquare != null && Time.time - testLastSeen > 0.5f) testSquare.SetActive(false);
+            if (!anySeen && lastSeenKey != "") lastSeenKey = "";
             State = anySeen ? AppState.Found : (cameraLive ? AppState.Looking : AppState.NoCamera);
-        }
-
-        // ---- test marker (PCB_Check VuMark, Illustrator-made): a green square on it, to check recognition on the monitor ----
-        GameObject testSquare;
-        float testLastSeen = -10f;
-        void ShowTestSquare(VuMarkBehaviour vm)
-        {
-            if (testSquare == null)
-            {
-                testSquare = GameObject.CreatePrimitive(PrimitiveType.Quad);
-                testSquare.name = "TestSquare";
-                Destroy(testSquare.GetComponent<Collider>());
-                var m = new Material(Shader.Find("Sprites/Default")); m.color = new Color(0.2f, 1f, 0.35f, 0.55f);
-                testSquare.GetComponent<Renderer>().sharedMaterial = m;
-                Debug.Log("[Test] PCB_Check marker SEEN, id " + (vm.InstanceId != null ? vm.InstanceId.NumericValue.ToString() : "?"));
-            }
-            testSquare.transform.SetPositionAndRotation(vm.transform.position, vm.transform.rotation * Quaternion.Euler(90f, 0f, 0f));
-            testSquare.transform.localScale = new Vector3(0.15f, 0.06443f, 1f);   // quad X = marker width, quad Y -> marker depth after the 90 deg turn
-            testSquare.SetActive(true);
-            testLastSeen = Time.time;
         }
 
         // ---- camera check: is Vuforia getting live pictures? Logs every 5 s, drives the blue dot ----

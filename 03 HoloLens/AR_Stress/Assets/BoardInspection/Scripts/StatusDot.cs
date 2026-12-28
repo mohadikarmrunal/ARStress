@@ -1,6 +1,6 @@
 // A small dot at the lower right of the view, so the experimenter can see that the app is running.
 //   amber, slowly pulsing = running, looking for a board
-//   green                 = a board's strip is seen (guidance placed)
+//   green                 = a board's marker strip is seen (guidance placed)
 //   blue                  = the camera delivers no pictures to Vuforia
 //   red                   = something went wrong (e.g. Vuforia or the strip targets could not start)
 // No text, so it doesn't distract participants. Follows the head (fixed in the corner of the view).

@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<VuforiaUnityInfo>
+    <TargetSet version="6.0" toolVersion=""><VuMark name="PCB_Check" previewImage="355918ba2fc84645a7765ab6cb731dd5_preview.png" targetId="355918ba2fc84645a7765ab6cb731dd5" version="9.0">
+            <Shape bbox2D="0 0 601 258.143" origin="299.457 127.083" />
+            <Code IDlength="6" IDtype="numeric" MaxID="50" />
+        </VuMark>
+    </TargetSet>
+</VuforiaUnityInfo>

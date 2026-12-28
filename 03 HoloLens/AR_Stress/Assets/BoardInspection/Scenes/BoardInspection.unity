@@ -153,36 +153,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 478551e912e4359449b5f2d91919bba9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  markers:
-  - boardType: A
-    edge: 2
-    image: {fileID: 2800000, guid: a67f9bfa4d327ec43a97f2c797eaaf99, type: 3}
-  - boardType: B
-    edge: 2
-    image: {fileID: 2800000, guid: 4e66a67f749ad9a4a8d8621072d6553b, type: 3}
-  - boardType: P
-    edge: 2
-    image: {fileID: 2800000, guid: e86f638567da7144da42b12a8be0e02b, type: 3}
-  - boardType: A
-    edge: 0
-    image: {fileID: 2800000, guid: 7218becdc689dcd49a47c60453e7d87d, type: 3}
-  - boardType: A
-    edge: 1
-    image: {fileID: 2800000, guid: 150b54e9ab31d904b840b1895ae51ba3, type: 3}
-  - boardType: B
-    edge: 0
-    image: {fileID: 2800000, guid: b65f0bd3004851c4aac3e1554ec4bf34, type: 3}
-  - boardType: B
-    edge: 1
-    image: {fileID: 2800000, guid: da2ac9a559186be47a768eed3e4d2754, type: 3}
-  - boardType: P
-    edge: 0
-    image: {fileID: 2800000, guid: 681bd385fe91ff947a9798536dba78a2, type: 3}
-  - boardType: P
-    edge: 1
-    image: {fileID: 2800000, guid: e4bcb72f651a10b4d9b2471098bdf99c, type: 3}
-  stripWidth: 0.216
-  requirePage: 0
+  databasePath: Vuforia/ARStress_VuMark.xml
+  templateName: PCB_Check
+  boardWidth: 0.216
+  boardFromMarker: {x: 0, y: -0.14276}
+  markerOriginOffset: {x: 0.000232, y: -0.000442}
+  holdSeconds: 0.3
   link: {fileID: 434185322}
 --- !u!114 &434185322
 MonoBehaviour:
