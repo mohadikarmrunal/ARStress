@@ -149,7 +149,7 @@ namespace ARStress.BoardInspection
                 if (want == b.shown) continue;
                 b.shown = want;
                 b.overlay.SetVisible(want);
-                Debug.Log($"[Guidance] board {b.type} {(want ? "SHOWN" : "hidden")} at {b.overlay.transform.position} (camera at {Camera.main?.transform.position})");
+                Debug.Log($"[Guidance] board {b.type} {(want ? "SHOWN" : "hidden")} at {b.overlay.transform.position:F3}, camera at {Camera.main?.transform.position:F3} looking {Camera.main?.transform.forward:F2}");
                 SendEvent(want ? "guidance_shown" : "guidance_hidden", b.type, want);
             }
             if (!anySeen && lastSeenKey != "") lastSeenKey = "";
