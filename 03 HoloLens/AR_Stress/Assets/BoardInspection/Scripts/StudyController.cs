@@ -133,7 +133,10 @@ namespace ARStress.BoardInspection
                 Vector2 o = markerOriginOffset + boardFromMarker;
                 Vector3 centre = t.position + t.right * o.x + t.forward * o.y + t.up * 0.001f;
                 // Overlay: faces the viewer (forward = into the screen), its up = board top = marker +X (the marker stands turned).
-                b.overlay.transform.SetPositionAndRotation(centre, Quaternion.LookRotation(-t.up, t.right));
+                var rot = Quaternion.LookRotation(-t.up, t.right);
+                var n = GuidanceNudge.Offset;                                    // voice fine-tuning, board axes
+                centre += rot * new Vector3(n.x, n.y, n.z);
+                b.overlay.transform.SetPositionAndRotation(centre, rot);
                 b.overlay.transform.localScale = Vector3.one;
 
                 if (guidance) { if (direct) b.lastSeen = Time.time; }
