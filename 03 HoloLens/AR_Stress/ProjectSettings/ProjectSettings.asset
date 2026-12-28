@@ -910,7 +910,7 @@ PlayerSettings:
   m_RenderingPath: 1
   m_MobileRenderingPath: 1
   metroPackageName: 3.ARStress
-  metroPackageVersion: 10.27.17.0
+  metroPackageVersion: 10.27.18.0
   metroCertificatePath: Assets\WSATestCertificate.pfx
   metroCertificatePassword: 
   metroCertificateSubject: Vuforia

@@ -79,6 +79,13 @@ namespace ARStress.BoardInspection
                 template.gameObject.name = "VuMark_Frame";
                 State = AppState.Looking;
                 Debug.Log($"[StudyController] VuMark template {templateName} from {databasePath} ready, size {template.GetSize()}");
+                try
+                {
+                    var d = VuforiaBehaviour.Instance.ObserverFactory.CreateVuMarkBehaviour("Vuforia/Duplo_VuMark.xml", "DuploM");
+                    d.gameObject.name = "VuMark_DuploTest";
+                    Debug.Log($"[Test] Duplo test VuMark ready, size {d.GetSize()}");
+                }
+                catch (Exception e) { Debug.LogWarning("[Test] Duplo test VuMark not loaded: " + e.Message); }
             }
             catch (Exception e)
             {
@@ -109,6 +116,7 @@ namespace ARStress.BoardInspection
             {
                 if (vm == null || vm.InstanceId == null) continue;
                 if (vm.TargetStatus.Status != Status.TRACKED) continue;          // seen right now, not just remembered
+                if (vm.TargetName == "DuploM") { anySeen = true; ShowTestSquare(vm); continue; }   // Illustrator-made test marker
                 int id = (int)vm.InstanceId.NumericValue;
                 int typeIndex = id / 2;
                 if (typeIndex < 0 || typeIndex >= Types.Length) { Debug.LogWarning("[StudyController] Unknown frame ID " + id); continue; }
@@ -138,7 +146,28 @@ namespace ARStress.BoardInspection
                 SendEvent(want ? "guidance_shown" : "guidance_hidden", b.type, want);
             }
             if (!anySeen && lastSeenKey != "" ) lastSeenKey = "";
+            if (testSquare != null && Time.time - testLastSeen > 0.5f) testSquare.SetActive(false);
             State = anySeen ? AppState.Found : (cameraLive ? AppState.Looking : AppState.NoCamera);
+        }
+
+        // ---- test marker (Duplo VuMark): a green square on it, to check recognition on the monitor ----
+        GameObject testSquare;
+        float testLastSeen = -10f;
+        void ShowTestSquare(VuMarkBehaviour vm)
+        {
+            if (testSquare == null)
+            {
+                testSquare = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                testSquare.name = "TestSquare";
+                Destroy(testSquare.GetComponent<Collider>());
+                var m = new Material(Shader.Find("Sprites/Default")); m.color = new Color(0.2f, 1f, 0.35f, 0.55f);
+                testSquare.GetComponent<Renderer>().sharedMaterial = m;
+                Debug.Log("[Test] Duplo marker SEEN, id " + (vm.InstanceId != null ? vm.InstanceId.StringValue : "?"));
+            }
+            testSquare.transform.SetPositionAndRotation(vm.transform.position, vm.transform.rotation * Quaternion.Euler(90f, 0f, 0f));
+            testSquare.transform.localScale = Vector3.one * 0.15f;
+            testSquare.SetActive(true);
+            testLastSeen = Time.time;
         }
 
         // ---- camera check: is Vuforia getting live pictures? Logs every 5 s, drives the blue dot ----
