@@ -10,11 +10,28 @@
    - A page can listen to boards being worked on with window.LAB_ON_BOARD = (fam, opt) => {...}.
    Geometry (board units; board 780 x 482 = 216 x 133.5 mm) -> must match StudyController.cs:
      marker SVG 601 x 258.143 incl. clear space, turned 90 deg anticlockwise, drawn 482 x 207.03 (as tall as the board),
-     then a gap of GAP, then the board. Marker centre -> board centre = MW/2 + GAP + W/2 = 515.5 units = 142.76 mm. */
+     then a gap of GAP, then the board. Marker centre -> board centre = MW/2 + GAP + W/2 = 515.5 units = 142.76 mm.
+     The marker's white clear-space box is removed (the light page is the clear space); keep nothing else within ~1 cm of it.
+     Right of the board: a narrow barcode-look strip, decoration only, mirroring the marker's black part. */
 (function () {
   const W = 780, H = 482, BOARD_MM = 216;
   const MW = H * 258.143 / 601, GAP = 22;            // marker width once upright (207.03), gap to the board (6.1 mm)
-  const BX = MW + GAP, FW = BX + W, FH = H;
+  const BX = MW + GAP;
+  // black part of the marker (left strip), in page units: x 17.6-189.5, y 39.5-440.5 (the rest is clear space, now transparent)
+  const KX1 = MW * 236.215 / 258.143, KY0 = H * (1 - 551.804 / 601), KY1 = H * (1 - 51.804 / 601);
+  const RX = BX + W + (BX - KX1), RW = 65;          // right strip: same gap to the board as the black part, 18 mm wide
+  const FW = RX + RW + MW * 21.929 / 258.143, FH = H;
+  // right strip: decoration only (a barcode look, for symmetry); the HoloLens uses the left marker. Same bars on every board.
+  const BARS = (() => {
+    let seed = 20261229, y = KY0, out = '';
+    const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    while (y < KY1 - 2) {
+      const h = Math.min(2 + Math.floor(rnd() * 4) * 2, KY1 - y);   // bar 2-8 units (0.6-2.2 mm)
+      out += `<rect x="${RX.toFixed(2)}" y="${y.toFixed(2)}" width="${RW}" height="${h.toFixed(2)}"/>`;
+      y += h + 2 + Math.floor(rnd() * 3) * 2;                       // gap 2-6 units
+    }
+    return `<g fill="#000">${out}</g>`;
+  })();
   const mmpx = parseFloat(new URLSearchParams(location.search).get('mmpx')) || 0.2767;
   const TYPE = { A: 0, B: 1, P: 2 };
   const markerId = (name, on) => 2 * (TYPE[name] !== undefined ? TYPE[name] : 0) + (on ? 1 : 0);
@@ -29,7 +46,7 @@
     // marker drawn H long x MW high, then turned 90 deg anticlockwise: its right edge points up, its top points left
     return `<svg class="labboard${live ? ' live' : ''}" data-vumark="${id}" viewBox="0 0 ${FW.toFixed(3)} ${FH}" xmlns="http://www.w3.org/2000/svg">` +
       `<g transform="translate(0 ${H}) rotate(-90)"><image href="vumark/ARStress_VuMark_${id}.svg" x="0" y="0" width="${H}" height="${MW.toFixed(3)}" preserveAspectRatio="none"/></g>` +
-      nested + `</svg>`;
+      nested + BARS + `</svg>`;
   };
 
   const st = document.createElement('style');
