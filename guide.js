@@ -26,7 +26,7 @@
         : 'Put on the HoloLens and start the app. Look at the board from about arm’s length: the guidance appears on it in light blue. The small dot at the edge of your view turns green when the board is recognised by the black strip on its left.'}</p>
       <div class="boardwrap">${board}</div>
       <p class="note">Numbered areas split the board into six parts. Outlines show where each part should be (an empty outline: a part is missing).
-        Arrows show which way capacitors, diodes and chips should face. Colour bands show each resistor's correct colours.
+        Arrows show which way capacitors, diodes and chips should face. Resistors have no guidance: check their colour bands yourself.
         Burn marks and solder blobs are not marked; look for those yourself.</p>
     </div>`);
   }
