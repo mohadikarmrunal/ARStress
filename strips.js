@@ -32,7 +32,10 @@
     }
     return `<g fill="#000">${out}</g>`;
   })();
-  const mmpx = parseFloat(new URLSearchParams(location.search).get('mmpx')) || 0.2767;
+  // monitor pixel size (mm per device pixel): ?mmpx= in the address, else the value saved by calibrate.html on this
+  // computer, else the Fujitsu 24" default. The app assumes real size, so a wrong value puts the guidance off the screen plane.
+  let savedMmpx = NaN; try { savedMmpx = parseFloat(localStorage.getItem('arstress_mmpx')); } catch (e) {}
+  const mmpx = parseFloat(new URLSearchParams(location.search).get('mmpx')) || savedMmpx || 0.2767;
   const TYPE = { A: 0, B: 1, P: 2 };
   const markerId = (name, on) => 2 * (TYPE[name] !== undefined ? TYPE[name] : 0) + (on ? 1 : 0);
 
