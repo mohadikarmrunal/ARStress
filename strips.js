@@ -32,7 +32,10 @@
     }
     return `<g fill="#000">${out}</g>`;
   })();
-  const mmpx = parseFloat(new URLSearchParams(location.search).get('mmpx')) || 0.2767;
+  // mm per screen pixel: the strip must appear at its real size (133.5 mm tall), otherwise the HoloLens puts the
+  // guidance in front of or behind the screen. 0.1601 = Mrunal's monitor; set the lab monitors' value here
+  // (later from an admin page). ?mmpx=... still overrides for testing.
+  const mmpx = parseFloat(new URLSearchParams(location.search).get('mmpx')) || 0.1601;
   const TYPE = { A: 0, B: 1, P: 2 };
   const markerId = (name, on) => 2 * (TYPE[name] !== undefined ? TYPE[name] : 0) + (on ? 1 : 0);
 
