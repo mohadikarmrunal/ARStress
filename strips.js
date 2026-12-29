@@ -61,6 +61,10 @@
     // every board: the same real size, centred; text cards that hold a board widen to fit it
     '.boardwrap svg.labboard{width:var(--board-css-px);max-width:none;max-height:none;height:auto;margin:0 auto}' +
     '.card:has(.boardwrap){max-width:calc(var(--board-css-px) + 46px)}' +
+    // the page column must not be narrower than the board, otherwise the board sticks out on the right
+    '#app:has(svg.labboard){max-width:max(1180px, calc(var(--board-css-px) + 80px))}' +
+    // if the window itself is narrower than the board, keep it centred (cut equally on both sides)
+    '.boardwrap svg.labboard{display:block;margin:0;position:relative;left:50%;transform:translateX(-50%)}' +
     // board and on-screen manual sit together as one centred group
     '.work:has(svg.labboard){justify-content:center}.work .boardwrap:has(svg.labboard){flex:none}' +
     '.work:has(svg.labboard)~.actions{justify-content:center;text-align:center}';
