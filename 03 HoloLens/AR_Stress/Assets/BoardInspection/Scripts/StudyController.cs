@@ -11,8 +11,8 @@
 //   so the guidance stays on the screen and grows with a bigger screen without getting thicker;
 // - guidance shows only while the marker is actually seen (with a short hold), so it can't linger when the next board appears;
 // - reports a simple state for the StatusDot, logs a camera check every 5 s, and sends events to StudyLink (if connected).
-// Rig geometry matches strips.js: marker 148.308 mm long (= board height), turned 90 deg anticlockwise; board 240 mm wide,
-// its centre 158.62 mm right of the marker centre (the VuMark origin is 0.26 / 0.49 mm off the marker centre).
+// Rig geometry matches strips.js: marker 98.872 mm long (= board height), turned 90 deg anticlockwise; board 160 mm wide,
+// its centre 105.74 mm right of the marker centre (the VuMark origin is 0.17 / 0.33 mm off the marker centre).
 
 using System;
 using System.Collections.Generic;

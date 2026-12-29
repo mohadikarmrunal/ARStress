@@ -1,4 +1,4 @@
-// A small dot at the lower right of the view, so the experimenter can see that the app is running.
+// A small dot in the top-right corner of the view, so the experimenter can see that the app is running.
 //   amber, slowly pulsing = running, looking for a board
 //   green                 = a board's marker strip is seen (guidance placed)
 //   blue                  = the camera delivers no pictures to Vuforia
@@ -12,8 +12,8 @@ namespace ARStress.BoardInspection
     public class StatusDot : MonoBehaviour
     {
         public StudyController controller;
-        [Tooltip("Position in front of the eyes, in metres: right, down (negative), forward.")]
-        public Vector3 viewOffset = new Vector3(0.13f, -0.09f, 0.6f);
+        [Tooltip("Position in front of the eyes, in metres: right, up, forward. HoloLens 2 shows about 0.47 x 0.31 m at 0.6 m.")]
+        public Vector3 viewOffset = new Vector3(0.19f, 0.12f, 0.6f);   // top-right corner, just inside the view
         public float size = 0.008f;
 
         static readonly Color Amber = new Color(1f, 0.72f, 0.1f), Green = new Color(0.2f, 0.95f, 0.35f), Red = new Color(1f, 0.2f, 0.2f), Blue = new Color(0.25f, 0.5f, 1f);

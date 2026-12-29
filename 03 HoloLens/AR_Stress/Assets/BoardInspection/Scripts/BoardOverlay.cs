@@ -18,7 +18,7 @@ namespace ARStress.BoardInspection
         public string boardType = "A";
 
         [Tooltip("Physical width of the board on the monitor, in metres.")]
-        public float boardWidth = 0.240f;
+        public float boardWidth = 0.160f;
 
         [Tooltip("Show or hide the guidance (Block 3 removal switches this off).")]
         public bool guidanceVisible = true;
