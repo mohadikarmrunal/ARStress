@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ARStress – Admin</title>
+<style>
+:root{--bg:#eef0ee;--ink:#1c2226;--muted:#5f6970;--line:#d5dad6;--accent:#1f5f8b;--ok:#2e7d4f;--danger:#c0392b;--soft:#f6f8f7}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:12px 20px;background:#fff;border-bottom:1px solid var(--line)}
+header h1{font-size:1.1rem;margin:0}header .who{margin-left:auto;color:var(--muted)}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+h2{font-size:1rem;margin:0 0 10px}
+button,input,select{font:inherit}
+button{cursor:pointer;border-radius:7px;border:1px solid var(--line);background:#fff;padding:5px 11px;white-space:nowrap}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.danger{color:var(--danger)}button:disabled{opacity:.45;cursor:default}
+input,select{border:1px solid var(--line);border-radius:7px;padding:5px 8px;background:#fff}
+input[type=number]{width:70px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.8rem;color:var(--muted);font-weight:600;background:var(--soft)}
+td.num,th.num{text-align:right}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}.pill{display:inline-block;padding:1px 7px;border-radius:10px;background:var(--soft);font-size:.8rem}
+.pill.ok{background:#e8f4ec;color:var(--ok)}.pill.run{background:#fff4e0;color:#9a6200}
+#msg{position:fixed;right:16px;bottom:16px;max-width:420px;padding:10px 14px;border-radius:9px;background:#1c2226;color:#fff;display:none}
+#msg.err{background:var(--danger)}
+.login{max-width:360px;margin:60px auto}.login input{width:100%;margin-bottom:10px;padding:8px 10px}
+code{font:600 .95rem ui-monospace,Consolas,monospace;letter-spacing:.06em}
+@media print{body *{visibility:hidden}#slips,#slips *{visibility:visible}#slips{position:absolute;left:0;top:0;width:100%}}
+#slips{display:none}
+.slipgrid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.slip{border:1px dashed #999;padding:14mm 10mm;text-align:center;page-break-inside:avoid;font-family:system-ui,sans-serif}
+.slip .c{font:700 26pt ui-monospace,Consolas,monospace;letter-spacing:.12em;margin:6px 0}
+</style>
+</head>
+<body>
+<header><h1>ARStress – Admin</h1><span class="who" id="who"></span><button id="logout" style="display:none">Sign out</button></header>
+<main id="app"></main>
+<div id="slips"></div>
+<div id="msg"></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const C = window.ARSTRESS_CONFIG;
+const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey);
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const fmt = t => t ? new Date(t).toLocaleString([], {dateStyle:'medium', timeStyle:'short'}) : '';
+const toLocalInput = t => { if (!t) return ''; const d = new Date(t); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,16); };
+let data = { slots: [], participants: [] }, filter = '';
+
+function toast(text, err) { const m = document.getElementById('msg'); m.textContent = text; m.className = err ? 'err' : ''; m.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(() => m.style.display = 'none', err ? 7000 : 3000); }
+async function rpc(name, args) {
+  const { data: d, error } = await sb.rpc(name, args || {});
+  if (error) { toast(error.message, true); throw error; }
+  return d;
+}
+
+// ---- sign in ---------------------------------------------------------------------------------
+function showLogin(note) {
+  document.getElementById('who').textContent = ''; document.getElementById('logout').style.display = 'none';
+  app.innerHTML = `<div class="card login"><h2>Admin sign-in</h2>
+    ${note ? `<p style="color:var(--danger)">${esc(note)}</p>` : ''}
+    <input id="em" type="email" placeholder="Email" autocomplete="username">
+    <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+    <button class="primary" id="go" style="width:100%">Sign in</button>
+    <p class="muted" style="margin-top:12px;font-size:.85rem">Admins are added in Supabase (Authentication → Users). Participants never use this page.</p></div>`;
+  const go = async () => {
+    const { error } = await sb.auth.signInWithPassword({ email: document.getElementById('em').value.trim(), password: document.getElementById('pw').value });
+    if (error) return toast(error.message, true);
+    start();
+  };
+  document.getElementById('go').onclick = go;
+  document.getElementById('pw').onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+document.getElementById('logout').onclick = async () => { await sb.auth.signOut(); showLogin(); };
+
+async function start() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return showLogin();
+  const { data: ok } = await sb.rpc('is_admin');
+  if (!ok) { await sb.auth.signOut(); return showLogin('This account is not an admin of the study.'); }
+  document.getElementById('who').textContent = session.user.email; document.getElementById('logout').style.display = '';
+  await reload();
+}
+async function reload() { data = await rpc('admin_overview'); render(); }
+
+// ---- main view -------------------------------------------------------------------------------
+function render() {
+  const slotOpts = (sel) => `<option value="">(no session)</option>` + data.slots.map(s => `<option ${s.slot === sel ? 'selected' : ''}>${esc(s.slot)}</option>`).join('');
+  const parts = data.participants.filter(p => !filter || (filter === '(none)' ? !p.slot : p.slot === filter));
+  app.innerHTML = `
+  <div class="card"><h2>Sessions</h2>
+    <table><thead><tr><th>Session</th><th>Starts</th><th class="num">Capacity</th><th class="num">Block (min)</th>
+      <th class="num">Codes</th><th class="num">Logged in</th><th>Treatments A / B / C / D</th><th>Note</th><th></th></tr></thead><tbody>
+    ${data.slots.map((s, i) => `<tr>
+      <td><b>${esc(s.slot)}</b></td><td>${fmt(s.starts_at)}</td><td class="num">${s.capacity ?? ''}</td><td class="num">${s.block_minutes}</td>
+      <td class="num">${s.codes}${s.capacity && s.codes > s.capacity ? ' <span class="pill" style="color:var(--danger)">over</span>' : ''}</td>
+      <td class="num">${s.logged_in}</td><td>${['A','B','C','D'].map(a => s.arms[a]).join(' / ')}</td><td class="muted">${esc(s.note)}</td>
+      <td><div class="row"><input type="number" min="1" max="100" value="${Math.max(1, (s.capacity || 0) - s.codes) || 4}" id="n${i}" title="How many new codes">
+        <button data-make="${i}">Make codes</button><button data-slips="${i}" ${s.codes ? '' : 'disabled'}>Print slips</button>
+        <button data-edit="${i}">Edit</button><button class="danger" data-del="${i}" ${s.codes ? 'disabled title="Move or delete its codes first"' : ''}>Delete</button></div></td></tr>`).join('')
+      || '<tr><td colspan="9" class="muted">No sessions yet.</td></tr>'}
+    </tbody></table>
+    <h2 style="margin-top:16px" id="formtitle">New session</h2>
+    <div class="row"><input id="fs" placeholder="Name, e.g. Day 1 – 10:00" style="width:220px">
+      <label>Starts <input id="ft" type="datetime-local"></label>
+      <label>Capacity <input id="fc" type="number" min="1" value="20"></label>
+      <label>Block minutes <input id="fb" type="number" min="1" step="0.5" value="15"></label>
+      <input id="fn" placeholder="Note (optional)" style="width:200px">
+      <button class="primary" id="fsave">Save session</button><button id="fcancel" style="display:none">Cancel</button></div>
+    <p class="muted" style="margin:8px 0 0;font-size:.85rem">New codes get the treatment the session has fewest of, so each session stays balanced.
+      The block length applies to codes not used yet.</p>
+  </div>
+
+  <div class="card"><div class="row" style="margin-bottom:10px"><h2 style="margin:0">Participant codes</h2>
+      <label style="margin-left:auto">Show <select id="filter"><option value="">all sessions</option>${data.slots.map(s => `<option ${s.slot === filter ? 'selected' : ''}>${esc(s.slot)}</option>`).join('')}<option value="(none)" ${filter === '(none)' ? 'selected' : ''}>(no session)</option></select></label>
+      <button id="csv">Download CSV</button><button id="refresh">Refresh</button></div>
+    <table><thead><tr><th>Code</th><th>Treatment</th><th>Session</th><th class="num">Logins</th><th>First login</th><th>Status</th><th>Note</th><th></th></tr></thead><tbody>
+    ${parts.map(p => {
+      const st = p.completed ? '<span class="pill ok">completed</span>' : p.logins > 0 ? `<span class="pill run">started · ${p.boards_done ?? 0} boards</span>` : '<span class="pill">not used</span>';
+      return `<tr><td><code>${esc(p.code)}</code></td><td>${esc(p.arm)}</td>
+        <td><select data-move="${esc(p.code)}">${slotOpts(p.slot)}</select></td><td class="num">${p.logins}</td><td>${fmt(p.first_login_at)}</td><td>${st}</td>
+        <td><input data-note="${esc(p.code)}" value="${esc(p.note)}" placeholder="—" style="width:160px"></td>
+        <td><button class="danger" data-delcode="${esc(p.code)}" ${p.logins > 0 ? 'disabled title="Used codes are kept"' : ''}>Delete</button></td></tr>`; }).join('')
+      || '<tr><td colspan="8" class="muted">No codes.</td></tr>'}
+    </tbody></table>
+    <p class="muted" style="margin:8px 0 0;font-size:.85rem">Other admin pages: <a href="setup.html">screen setup</a> (bank card, once per computer).</p>
+  </div>`;
+
+  // sessions
+  let editing = null;
+  const form = s => { editing = s; document.getElementById('formtitle').textContent = s ? 'Edit session' : 'New session';
+    document.getElementById('fs').value = s ? s.slot : ''; document.getElementById('ft').value = s ? toLocalInput(s.starts_at) : '';
+    document.getElementById('fc').value = s ? (s.capacity ?? '') : 20; document.getElementById('fb').value = s ? s.block_minutes : 15;
+    document.getElementById('fn').value = s ? (s.note ?? '') : ''; document.getElementById('fcancel').style.display = s ? '' : 'none'; };
+  document.getElementById('fcancel').onclick = () => form(null);
+  document.getElementById('fsave').onclick = async () => {
+    const t = document.getElementById('ft').value;
+    await rpc('admin_save_slot', { p_slot: document.getElementById('fs').value, p_starts_at: t ? new Date(t).toISOString() : null,
+      p_capacity: +document.getElementById('fc').value || null, p_block_minutes: +document.getElementById('fb').value || 15,
+      p_note: document.getElementById('fn').value || null, p_old_slot: editing ? editing.slot : null });
+    toast('Session saved'); reload(); };
+  app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { form(data.slots[b.dataset.edit]); document.getElementById('fs').focus(); });
+  app.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { const s = data.slots[b.dataset.del];
+    if (!confirm(`Delete session "${s.slot}"?`)) return; await rpc('admin_delete_slot', { p_slot: s.slot }); toast('Session deleted'); reload(); });
+  app.querySelectorAll('[data-make]').forEach(b => b.onclick = async () => { const i = b.dataset.make, s = data.slots[i], n = +document.getElementById('n' + i).value;
+    if (!(n >= 1)) return; b.disabled = true;
+    try { const made = await rpc('admin_make_codes', { p_slot: s.slot, n }); toast(`${made.length} codes made for ${s.slot}`); filter = s.slot; await reload(); }
+    finally { b.disabled = false; } });
+  app.querySelectorAll('[data-slips]').forEach(b => b.onclick = () => printSlips(data.slots[b.dataset.slips]));
+  // codes
+  document.getElementById('filter').onchange = e => { filter = e.target.value; render(); };
+  document.getElementById('refresh').onclick = reload;
+  document.getElementById('csv').onclick = downloadCsv;
+  app.querySelectorAll('[data-move]').forEach(s => s.onchange = async () => { await rpc('admin_move_code', { p_code: s.dataset.move, p_slot: s.value || null });
+    toast(`${s.dataset.move} moved`); reload(); });
+  app.querySelectorAll('[data-note]').forEach(i => i.onchange = async () => { await rpc('admin_set_note', { p_code: i.dataset.note, p_note: i.value }); toast('Note saved'); });
+  app.querySelectorAll('[data-delcode]').forEach(b => b.onclick = async () => { if (!confirm(`Delete unused code ${b.dataset.delcode}?`)) return;
+    await rpc('admin_delete_code', { p_code: b.dataset.delcode }); toast('Code deleted'); reload(); });
+}
+
+// ---- slips (no treatment on them) ------------------------------------------------------------
+function printSlips(s) {
+  const codes = data.participants.filter(p => p.slot === s.slot && p.logins === 0);
+  if (!codes.length) return toast('No unused codes in this session', true);
+  document.getElementById('slips').innerHTML = `<div class="slipgrid">${codes.map(p => `<div class="slip">
+    <div>Board inspection study · ${esc(s.slot)}${s.starts_at ? ' · ' + esc(fmt(s.starts_at)) : ''}</div>
+    <div class="c">${esc(p.code)}</div><div style="font-size:.85rem">Type this code on the computer to start. Keep the slip until the end.</div></div>`).join('')}</div>`;
+  document.getElementById('slips').style.display = 'block';
+  window.print();
+  document.getElementById('slips').style.display = 'none';
+}
+function downloadCsv() {
+  const cols = ['code','arm','slot','block_minutes','logins','first_login_at','last_login_at','completed','boards_done','note','created_at'];
+  const q = v => { v = v ?? ''; v = String(v); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const csv = [cols.join(',')].concat(data.participants.map(p => cols.map(c => q(p[c])).join(','))).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'arstress_codes_' + new Date().toISOString().slice(0,10) + '.csv'; a.click();
+}
+
+sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') showLogin(); });
+start();
+</script>
+</body>
+</html>
