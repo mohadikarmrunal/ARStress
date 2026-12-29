@@ -8,13 +8,13 @@
    - Draws every board at the same real width (BOARD_MM) whatever the browser zoom or window size, using the monitor's
      pixel size (mm per pixel). Default: Fujitsu 24" at 1920x1080. Other screens: add ?mmpx=<value>.
    - A page can listen to boards being worked on with window.LAB_ON_BOARD = (fam, opt) => {...}.
-   Geometry (board units; board 780 x 482 = 216 x 133.5 mm) -> must match StudyController.cs:
+   Geometry (board units; board 780 x 482 = 240 x 148.3 mm) -> must match StudyController.cs:
      marker SVG 601 x 258.143 incl. clear space, turned 90 deg anticlockwise, drawn 482 x 207.03 (as tall as the board),
-     then a gap of GAP, then the board. Marker centre -> board centre = MW/2 + GAP + W/2 = 515.5 units = 142.76 mm.
+     then a gap of GAP, then the board. Marker centre -> board centre = MW/2 + GAP + W/2 = 515.5 units = 158.62 mm.
      The marker's white clear-space box is removed (the light page is the clear space); keep nothing else within ~1 cm of it.
      Right of the board: a narrow barcode-look strip, decoration only, mirroring the marker's black part. */
 (function () {
-  const W = 780, H = 482, BOARD_MM = 216;
+  const W = 780, H = 482, BOARD_MM = 240;   // 240 x 148.3 mm: fits the 24" lab monitor next to the paper manual and under the box of boards, and inside the HoloLens field of view at arm's length
   const MW = H * 258.143 / 601, GAP = 22;            // marker width once upright (207.03), gap to the board (6.1 mm)
   const BX = MW + GAP;
   // black part of the marker (left strip), in page units: x 17.6-189.5, y 39.5-440.5 (the rest is clear space, now transparent)
@@ -32,10 +32,11 @@
     }
     return `<g fill="#000">${out}</g>`;
   })();
-  // mm per screen pixel: the strip must appear at its real size (133.5 mm tall), otherwise the HoloLens puts the
-  // guidance in front of or behind the screen. 0.1601 = Mrunal's monitor; set the lab monitors' value here
-  // (later from an admin page). ?mmpx=... still overrides for testing.
-  const mmpx = parseFloat(new URLSearchParams(location.search).get('mmpx')) || 0.1601;
+  // mm per screen pixel: the strip must appear at its real size (148.3 mm tall), otherwise the HoloLens puts the
+  // guidance in front of or behind the screen. A page cannot measure the screen, so this is the lab monitor's value:
+  // Fujitsu 24" (23.8") at 1920x1080 = 527 mm / 1920 px = 0.2745. Browser zoom is cancelled out (devicePixelRatio).
+  // Other screens for testing: ?mmpx=... (e.g. Mrunal's laptop 0.1601).
+  const mmpx = parseFloat(new URLSearchParams(location.search).get('mmpx')) || 0.2745;
   const TYPE = { A: 0, B: 1, P: 2 };
   const markerId = (name, on) => 2 * (TYPE[name] !== undefined ? TYPE[name] : 0) + (on ? 1 : 0);
 

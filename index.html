@@ -199,14 +199,8 @@ function compSVG(c){
 function overlaySVG(fam){
   const cy='#4fe3ff';let s=`<g class="holo" pointer-events="none">`;
   for(let z=0;z<6;z++){const[zx,zy]=zoneXY(z);s+=`<rect x="${zx+3}" y="${zy+3}" width="234" height="208" rx="10" fill="none" stroke="${cy}" stroke-width="1.5" stroke-dasharray="6 5" opacity=".75"/><rect x="${zx+8}" y="${zy+8}" width="24" height="18" rx="8" fill="${cy}" opacity=".85"/><text x="${zx+20}" y="${zy+21.5}" font-size="12" font-weight="700" text-anchor="middle" fill="#05313b">${z+1}</text>`}
-  for(const c of fam.comps){const dim={R:[48,20],C:[44,26],D:[40,18],U:[68,44]}[c.t];
-    s+=`<g transform="translate(${c.x},${c.y}) rotate(${c.a})"><rect x="${-dim[0]/2}" y="${-dim[1]/2}" width="${dim[0]}" height="${dim[1]}" rx="5" fill="${cy}" fill-opacity=".08" stroke="${cy}" stroke-width="1.6"/>`;
-    if(c.t!=='R')s+=`<path d="M${dim[0]/2+4},-6 L${dim[0]/2+13},0 L${dim[0]/2+4},6 Z" fill="${cy}"/>`;
-    s+='</g>';
-    const rad=c.a*Math.PI/180,off=(c.t==='U'?52:40),tx=c.x+Math.cos(rad)*off,ty=c.y+Math.sin(rad)*off+4;
-    if(c.t==='R'){const hx=c.a===0?c.x-30:c.x+16,hy=c.a===0?c.y-15:c.y-24;
-      s+=`<rect x="${hx-2}" y="${hy-10}" width="32" height="14" rx="4" fill="#05313b" opacity=".75"/>`+
-      RV[c.v].c.map((k,i)=>`<rect x="${hx+2+i*8}" y="${hy-7}" width="6" height="9" fill="${COL[k]}" stroke="${cy}" stroke-width=".6"/>`).join('')}}
+  for(const c of fam.comps){if(c.t==='R')continue;const dim={C:[44,26],D:[40,18],U:[68,44]}[c.t];   // resistors: no guidance for now
+    s+=`<g transform="translate(${c.x},${c.y}) rotate(${c.a})"><rect x="${-dim[0]/2}" y="${-dim[1]/2}" width="${dim[0]}" height="${dim[1]}" rx="5" fill="none" stroke="${cy}" stroke-width="1.2"/><path d="M${dim[0]/2+4},-6 L${dim[0]/2+13},0 L${dim[0]/2+4},6 Z" fill="${cy}"/></g>`}
   s+=`<text x="${W-14}" y="${H-10}" font-size="10" text-anchor="end" fill="${cy}" opacity=".8">GUIDANCE · TYPE ${fam.name}</text></g>`;
   return s;
 }
