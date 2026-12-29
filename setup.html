@@ -25,7 +25,7 @@ input[type=range]{width:100%}
 <body>
 <div class="card">
   <h1>Screen setup – once per computer</h1>
-  <p>So that the circuit board appears at its real size (240 mm wide) on this screen. Do this once on each participant
+  <p>So that the circuit board appears at its real size (160 mm wide) on this screen. Do this once on each participant
   computer before the study. The browser remembers it for all later days, as long as its site data is not cleared and
   the study is not opened in a private window. Use the same browser that opens the study link.</p>
   <div id="status"></div>
@@ -59,7 +59,7 @@ function status() {
   const s = load(), el = document.getElementById('status');
   if (!s) { el.className = 'status no'; el.innerHTML = 'Not set up on this computer yet. The study uses the Fujitsu 24" default (0.2745 mm per pixel) until you save.'; return; }
   el.className = 'status ok';
-  el.innerHTML = `Saved on ${new Date(s.date).toLocaleString()}: ${s.mmpx.toFixed(4)} mm per pixel. The board appears 240 mm wide on this screen, at any browser zoom.` +
+  el.innerHTML = `Saved on ${new Date(s.date).toLocaleString()}: ${s.mmpx.toFixed(4)} mm per pixel. The board appears 160 mm wide on this screen, at any browser zoom.` +
     ' If you change the monitor or its resolution, do the setup again.';
 }
 w.oninput = () => setW(+w.value);
