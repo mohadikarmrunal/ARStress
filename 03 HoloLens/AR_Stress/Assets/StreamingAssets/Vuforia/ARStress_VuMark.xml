@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <QCARConfig>
     <Tracking>
-        <VuMark name="PCB_Check" size="0.133477 0.057331" />
+        <VuMark name="PCB_Check" size="0.148308 0.063701" />
     </Tracking>
 </QCARConfig>

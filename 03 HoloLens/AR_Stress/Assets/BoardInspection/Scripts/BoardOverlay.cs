@@ -1,6 +1,7 @@
 // AR guidance overlay for the board-inspection study.
 // Draws what the website's overlaySVG() draws: numbered area frames, an outline for every part,
-// a direction arrow for capacitors, diodes and chips, and the correct stripe colours for resistors.
+// a direction arrow for capacitors, diodes and chips. No guidance for resistors (for now), no fills: lines only,
+// thin, so the board stays clearly visible behind them.
 // The overlay lies in this object's local XY plane, centred on the board, +X right, +Y up, facing -Z.
 // Size is set by boardWidth (metres); everything is built from BoardLayout, so it matches the website.
 
@@ -17,7 +18,7 @@ namespace ARStress.BoardInspection
         public string boardType = "A";
 
         [Tooltip("Physical width of the board on the monitor, in metres.")]
-        public float boardWidth = 0.216f;
+        public float boardWidth = 0.240f;
 
         [Tooltip("Show or hide the guidance (Block 3 removal switches this off).")]
         public bool guidanceVisible = true;
@@ -70,7 +71,7 @@ namespace ARStress.BoardInspection
             for (int a = 0; a < 6; a++)
             {
                 float ax = BoardLayout.AreaX(a), ay = BoardLayout.AreaY(a);
-                AddRect(ax + 3 + 117, ay + 3 + 104, 234, 208, 0, 4f, 0.9f, "Area" + (a + 1));
+                AddRect(ax + 3 + 117, ay + 3 + 104, 234, 208, 0, 2f, 0.9f, "Area" + (a + 1));
                 AddQuad(ax + 20, ay + 17, 24, 18, 0, guidanceColour, 0.85f, -0.0005f, "Badge" + (a + 1));
                 AddText((a + 1).ToString(), ax + 20, ay + 17, 12, new Color(0.02f, 0.19f, 0.23f), -0.001f);
             }
@@ -78,11 +79,10 @@ namespace ARStress.BoardInspection
             // Parts.
             foreach (var p in layout.Parts)
             {
+                if (p.Type == PartType.R) continue;                              // resistors: no guidance for now
                 var dim = PartSize[p.Type];
-                AddRect(p.X, p.Y, dim.x, dim.y, p.Angle, 4f, 1f, p.Label);
-                AddQuad(p.X, p.Y, dim.x, dim.y, p.Angle, guidanceColour, 0.25f, 0.0005f, p.Label + "_fill");
-                if (p.Type != PartType.R) AddArrow(p, dim);
-                else AddStripes(p);
+                AddRect(p.X, p.Y, dim.x, dim.y, p.Angle, 2.5f, 1f, p.Label);
+                AddArrow(p, dim);
             }
 
             // Corner label, as on the website.

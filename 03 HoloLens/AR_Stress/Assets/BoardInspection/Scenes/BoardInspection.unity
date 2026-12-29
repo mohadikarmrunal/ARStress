@@ -149,8 +149,8 @@ Transform:
   m_GameObject: {fileID: 101743610}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0.000232, y: 0, z: -0.000442}
-  m_LocalScale: {x: 0.133477, y: 0.057331, z: 1}
+  m_LocalPosition: {x: 0.0002577778, y: 0, z: -0.00049111113}
+  m_LocalScale: {x: 0.14830779, y: 0.063701116, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1925705479}
@@ -231,7 +231,7 @@ Transform:
   m_GameObject: {fileID: 199229321}
   serializedVersion: 2
   m_LocalRotation: {x: 0.5, y: 0.5, z: -0.5, w: 0.5}
-  m_LocalPosition: {x: 0.000232, y: 0.002, z: -0.14320199}
+  m_LocalPosition: {x: 0.0002577778, y: 0.002, z: -0.15911333}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -250,7 +250,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   boardType: B
-  boardWidth: 0.216
+  boardWidth: 0.24
   guidanceVisible: 0
   guidanceColour: {r: 0.31, g: 0.89, b: 1, a: 1}
 --- !u!1 &386758364
@@ -559,8 +559,8 @@ Transform:
   m_GameObject: {fileID: 1339469413}
   serializedVersion: 2
   m_LocalRotation: {x: 0.5, y: 0.5, z: -0.5, w: 0.5}
-  m_LocalPosition: {x: 0.000232, y: 0, z: -0.14320199}
-  m_LocalScale: {x: 0.216, y: 0.133477, z: 1}
+  m_LocalPosition: {x: 0.0002577778, y: 0, z: -0.15911333}
+  m_LocalScale: {x: 0.24000002, y: 0.14830779, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1925705479}
@@ -641,7 +641,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0.5, y: 0.5, z: -0.5, w: -0.5}
   m_LocalPosition: {x: 0, y: 0, z: 0.6}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.1574074, y: 1, z: 1.1574074}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1925705479}
@@ -722,7 +722,7 @@ Transform:
   m_GameObject: {fileID: 1998115768}
   serializedVersion: 2
   m_LocalRotation: {x: 0.5, y: 0.5, z: -0.5, w: 0.5}
-  m_LocalPosition: {x: 0.000232, y: 0.002, z: -0.14320199}
+  m_LocalPosition: {x: 0.0002577778, y: 0.002, z: -0.15911333}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -741,7 +741,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   boardType: A
-  boardWidth: 0.216
+  boardWidth: 0.24
   guidanceVisible: 0
   guidanceColour: {r: 0.31, g: 0.89, b: 1, a: 1}
 --- !u!1 &2123817782
@@ -770,7 +770,7 @@ Transform:
   m_GameObject: {fileID: 2123817782}
   serializedVersion: 2
   m_LocalRotation: {x: 0.5, y: 0.5, z: -0.5, w: 0.5}
-  m_LocalPosition: {x: 0.000232, y: 0.002, z: -0.14320199}
+  m_LocalPosition: {x: 0.0002577778, y: 0.002, z: -0.15911333}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -789,7 +789,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   boardType: P
-  boardWidth: 0.216
+  boardWidth: 0.24
   guidanceVisible: 0
   guidanceColour: {r: 0.31, g: 0.89, b: 1, a: 1}
 --- !u!1660057539 &9223372036854775807

@@ -11,8 +11,8 @@
 //   so the guidance stays on the screen and grows with a bigger screen without getting thicker;
 // - guidance shows only while the marker is actually seen (with a short hold), so it can't linger when the next board appears;
 // - reports a simple state for the StatusDot, logs a camera check every 5 s, and sends events to StudyLink (if connected).
-// Rig geometry matches strips.js: marker 133.477 mm long (= board height), turned 90 deg anticlockwise; board 216 mm wide,
-// its centre 142.76 mm right of the marker centre (the VuMark origin is 0.2 / 0.4 mm off the marker centre).
+// Rig geometry matches strips.js: marker 148.308 mm long (= board height), turned 90 deg anticlockwise; board 240 mm wide,
+// its centre 158.62 mm right of the marker centre (the VuMark origin is 0.26 / 0.49 mm off the marker centre).
 
 using System;
 using System.Collections.Generic;
@@ -136,7 +136,7 @@ namespace ARStress.BoardInspection
                 var n = GuidanceNudge.Offset;                                    // voice fine-tuning, board axes (right, up, away)
                 rigPos += -t.forward * n.x + t.right * n.y - t.up * n.z;        // board right = marker -z, board up = marker +x
                 boardRig.SetPositionAndRotation(rigPos, t.rotation);
-                boardRig.localScale = new Vector3(k, 1f, k);
+                boardRig.localScale = new Vector3(k, 1f, k);                     // k = 1: no scaling (strip shown at its real size)
 
                 if (guidance) { if (direct) b.lastSeen = Time.time; }
                 else b.lastSeen = -10f;                                          // marker says "off": hide at once
