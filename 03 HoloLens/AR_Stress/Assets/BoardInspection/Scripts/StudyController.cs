@@ -30,7 +30,7 @@ namespace ARStress.BoardInspection
         [Tooltip("Scene rig: origin and axes = VuMark origin and axes; children Guidance_A/B/P (BoardOverlay) and reference images.")]
         public Transform boardRig;
         [Tooltip("Work out how big the screen draws the marker from head movement (motion parallax), and correct the distance.")]
-        public bool useParallaxScale = true;
+        public bool useParallaxScale = false;   // off: the strip is shown at its real size, so Vuforia's distance is right as it is
 
         [Tooltip("Seconds the guidance stays after the marker was last seen directly (TRACKED). On HoloLens a marker in view switches between TRACKED and EXTENDED_TRACKED, so this bridges the gaps.")]
         public float holdSeconds = 1.5f;
@@ -172,8 +172,8 @@ namespace ARStress.BoardInspection
 
         float ParallaxScale(Vector3 head, Vector3 marker, bool direct, string board)
         {
-            if (sNow < 0f) sNow = PlayerPrefs.GetFloat("screen_scale", 1f);
             if (!useParallaxScale) return 1f;
+            if (sNow < 0f) sNow = PlayerPrefs.GetFloat("screen_scale", 1f);
             if (direct)
             {
                 // the marker may have moved (another board, page scrolled): start a new set of samples

@@ -333,7 +333,7 @@ MonoBehaviour:
   databasePath: Vuforia/ARStress_VuMark.xml
   templateName: PCB_Check
   boardRig: {fileID: 1645960636}
-  useParallaxScale: 1
+  useParallaxScale: 0
   holdSeconds: 1.5
   link: {fileID: 434185322}
 --- !u!114 &434185322
