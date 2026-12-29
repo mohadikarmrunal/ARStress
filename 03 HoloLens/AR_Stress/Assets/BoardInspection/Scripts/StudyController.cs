@@ -6,8 +6,8 @@
 // - the guidance is authored in the scene: BoardRig holds the marker and the board as reference images (hidden in the app)
 //   and Guidance_A / _B / _P drawn on the board. The rig's origin and axes are the VuMark's (x = marker right = screen up,
 //   y = towards the viewer, z = marker top = screen left), so moving the rig onto the marker puts the guidance on the board;
-// - distance: Vuforia only knows the marker's assumed size, so the HoloLens depth sensor (SpatialDepth) gives the real
-//   distance to the screen; the rig is scaled in x and z (the screen plane) by real/Vuforia distance, never in y,
+// - distance: Vuforia only knows the marker's assumed size; the real size on this screen comes from head movement
+//   (motion parallax, see ParallaxScale); the rig is scaled in x and z (the screen plane) by real/Vuforia distance, never in y,
 //   so the guidance stays on the screen and grows with a bigger screen without getting thicker;
 // - guidance shows only while the marker is actually seen (with a short hold), so it can't linger when the next board appears;
 // - reports a simple state for the StatusDot, logs a camera check every 5 s, and sends events to StudyLink (if connected).
@@ -29,8 +29,8 @@ namespace ARStress.BoardInspection
 
         [Tooltip("Scene rig: origin and axes = VuMark origin and axes; children Guidance_A/B/P (BoardOverlay) and reference images.")]
         public Transform boardRig;
-        [Tooltip("Use the HoloLens depth sensor for the real distance to the screen (falls back to Vuforia's distance).")]
-        public bool useDepthSensor = true;
+        [Tooltip("Work out how big the screen draws the marker from head movement (motion parallax), and correct the distance.")]
+        public bool useParallaxScale = true;
 
         [Tooltip("Seconds the guidance stays after the marker was last seen directly (TRACKED). On HoloLens a marker in view switches between TRACKED and EXTENDED_TRACKED, so this bridges the gaps.")]
         public float holdSeconds = 1.5f;
@@ -128,10 +128,10 @@ namespace ARStress.BoardInspection
                 if (direct) b.lastDirect = Time.time;
                 anySeen = true;
 
-                // Rig onto the marker, then correct the distance with the depth sensor (scaled only in the screen plane).
+                // Rig onto the marker, then correct the distance with the screen scale (scaled only in the screen plane).
                 var t = vm.transform;
                 var cam = Camera.main.transform;
-                float k = DepthScale(cam.position, t.position);
+                float k = ParallaxScale(cam.position, t.position, direct, Types[typeIndex]);
                 var rigPos = cam.position + (t.position - cam.position) * k;
                 var n = GuidanceNudge.Offset;                                    // voice fine-tuning, board axes (right, up, away)
                 rigPos += -t.forward * n.x + t.right * n.y - t.up * n.z;        // board right = marker -z, board up = marker +x
@@ -158,27 +158,65 @@ namespace ARStress.BoardInspection
             State = anySeen ? AppState.Found : (cameraLive ? AppState.Looking : AppState.NoCamera);
         }
 
-        // ---- real distance: ratio of the depth sensor's distance to Vuforia's, smoothed (median of recent samples) ----
-        readonly List<float> kSamples = new List<float>();
-        float kNow = 1f, nextDepthLog;
-        float DepthScale(Vector3 head, Vector3 marker)
+        // ---- real size of the screen from head movement (motion parallax) ----
+        // Vuforia assumes the marker is printed at its declared size. If the screen draws it at s times that size,
+        // Vuforia puts it 1/s too far along the line of sight: vuforia = cam + (real - cam) / s.
+        // The real marker does not move, so as the head moves the wrong estimate drifts. With several head positions
+        // c_i and Vuforia positions v_i we solve for the s that keeps  c_i + s (v_i - c_i)  in one place (least squares).
+        // Natural head movement of 2-3 cm is enough. The result is kept (PlayerPrefs), as the screen doesn't change.
+        readonly List<Vector3> pCam = new List<Vector3>(), pDir = new List<Vector3>();
+        readonly List<float> sFits = new List<float>();
+        float sNow = -1f, nextScaleLog, lastSample = -10f;
+        string sampleBoard = "";
+        float lastSpread, lastResidual;
+
+        float ParallaxScale(Vector3 head, Vector3 marker, bool direct, string board)
         {
-            if (!useDepthSensor) return 1f;
-            var d = marker - head; float dv = d.magnitude;
-            if (dv < 0.05f) return kNow;
-            float dt = SpatialDepth.Raycast(head, d / dv, 4f);
-            if (dt > 0.1f)
+            if (sNow < 0f) sNow = PlayerPrefs.GetFloat("screen_scale", 1f);
+            if (!useParallaxScale) return 1f;
+            if (direct)
             {
-                float k = dt / dv;
-                if (k > 0.25f && k < 4f) { kSamples.Add(k); if (kSamples.Count > 15) kSamples.RemoveAt(0); }
+                // the marker may have moved (another board, page scrolled): start a new set of samples
+                if (board != sampleBoard || Time.time - lastSample > 2f) { pCam.Clear(); pDir.Clear(); sampleBoard = board; }
+                if (pCam.Count == 0 || (head - pCam[pCam.Count - 1]).magnitude > 0.004f)
+                {
+                    pCam.Add(head); pDir.Add(marker - head);
+                    if (pCam.Count > 200) { pCam.RemoveAt(0); pDir.RemoveAt(0); }
+                }
+                lastSample = Time.time;
+                if (pCam.Count >= 12 && Time.frameCount % 15 == 0) Fit();
             }
-            if (kSamples.Count >= 3) { var sorted = new List<float>(kSamples); sorted.Sort(); kNow = sorted[sorted.Count / 2]; }
-            if (Time.time >= nextDepthLog)
+            if (Time.time >= nextScaleLog)
             {
-                nextDepthLog = Time.time + 3f;
-                Debug.Log($"[Depth] Vuforia {dv:F3} m, sensor {(dt > 0 ? dt.ToString("F3") + " m" : "no hit")}, scale used {kNow:F3} ({kSamples.Count} samples, {SpatialDepth.MeshCount} mesh pieces)");
+                nextScaleLog = Time.time + 3f;
+                Debug.Log($"[Scale] screen scale used {sNow:F3} (Vuforia distance {(marker - head).magnitude:F3} m -> real {(marker - head).magnitude * sNow:F3} m); {pCam.Count} head positions, spread {lastSpread * 100f:F1} cm, last fits {sFits.Count}, residual {lastResidual * 1000f:F1} mm");
             }
-            return kNow;
+            return sNow;
+        }
+
+        void Fit()
+        {
+            int n = pCam.Count;
+            Vector3 cm = Vector3.zero, dm = Vector3.zero;
+            for (int i = 0; i < n; i++) { cm += pCam[i]; dm += pDir[i]; }
+            cm /= n; dm /= n;
+            double cd = 0, dd = 0, spread = 0;
+            for (int i = 0; i < n; i++)
+            {
+                var c = pCam[i] - cm; var d = pDir[i] - dm;
+                cd += Vector3.Dot(c, d); dd += Vector3.Dot(d, d); spread += c.sqrMagnitude;
+            }
+            lastSpread = (float)Math.Sqrt(spread / n);
+            if (lastSpread < 0.012f || dd < 1e-8) return;                       // head hardly moved: can't tell yet
+            float s = (float)(-cd / dd);
+            Vector3 m = cm + s * dm; double res = 0;
+            for (int i = 0; i < n; i++) res += (pCam[i] + s * pDir[i] - m).sqrMagnitude;
+            lastResidual = (float)Math.Sqrt(res / n);
+            if (s < 0.25f || s > 4f || lastResidual > 0.015f) return;          // implausible or noisy: ignore
+            sFits.Add(s); if (sFits.Count > 9) sFits.RemoveAt(0);
+            var sorted = new List<float>(sFits); sorted.Sort();
+            float med = sorted[sorted.Count / 2];
+            if (Mathf.Abs(med - sNow) > 0.005f) { sNow = med; PlayerPrefs.SetFloat("screen_scale", sNow); PlayerPrefs.Save(); }
         }
 
         // ---- camera check: is Vuforia getting live pictures? Logs every 5 s, drives the blue dot ----
