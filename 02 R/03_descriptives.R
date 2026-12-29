@@ -10,30 +10,90 @@ source(file.path(dirname(rstudioapi::getActiveDocumentContext()$path), "init.R")
 load(file = "./02 RData/analysis.RData")
 
 
-# let's take a quick look what we have
-Hmisc::describe(study1.df)
+###############################
+#
+#
+#   STUDY 1
+#
+#
+###############################
 
+
+# let's take a quick look what we have
+Hmisc::describe(study1.final.df)
+
+###############################
+#
+#
+#   STUDY 2
+#
+#
+###############################
+
+# let's take a quick look what we have
+Hmisc::describe(study2.final.df)
 
 ###### 
 # 
 # Factor variables - Table 1
 #
 
-print.table.1<-function(){
-  output <- createTable(list(study1.df$age.range,
-                             study1.df$gender,
-                             study1.df$en.native,
-                             study1.df$learning.disorders,
-                             study1.df$medications.pills),
-              c("age","gender","native english speaker","learning disorder","medication pills"),
-              list(study1.df$experience.nreal,
-                   study1.df$experience.gpt,
-                   study1.df$bmi.category),
-              c("AR experience","GPT experience","bmi category"))
+study2.subject.df <- dplyr::filter(study2.final.df, resource == "lack")
+
+study2.subject.df <- study2.subject.df %>%
+  dplyr::mutate(
+    gender = factor(gender, levels = c(0, 1, 2),
+                    labels = c("male", "female", "diverse")),
+    en.native = factor(en.native, levels = c(1, 0),
+                       labels = c("yes", "no")),
+    learning.disorders = factor(learning.disorders, levels = c(1, 0),
+                                labels = c("yes", "no")),
+    # Optional: keep your BMI order
+    bmi.category = factor(bmi.category,
+                          levels = c("underweight","normal.weight","overweight",
+                                     "obesity.class.i","obesity.class.ii","obesity.class.iii"))
+  )
+
+print.table.1<-function(df){
+  output <- createTable(list(df$gender,
+                             df$learning.disorders,
+                             df$experience.nreal
+  ),
+  c("gender","learning disorder","experience with AR"),
+  list(df$en.native,
+       df$bmi.category,
+       df$experience.gpt),
+  c("native english speaker","BMI category","experience with GPT"))
   clipr::write_clip(output)
 }
 
-print.table.1()
+print.table.1(study2.subject.df)  # <- not study2.final.df
+
+
+#Randomization check
+subject2.df %>%
+       count(bmi, condition) %>%
+       tidyr::pivot_wider(names_from = condition, values_from = n, values_fill = 0) %>%
+       select(-bmi) %>%
+       as.matrix() %>%
+       chisq.test()
+
+# List the demographic columns that should be factors
+factor_vars <- c(
+  "gender",
+  "learning.disorders",
+  "experience.nreal",
+  "en.native",
+  "bmi.category",
+  "experience.gpt"
+)
+
+# Convert them all to factor
+study2.final.df[factor_vars] <- lapply(study2.final.df[factor_vars], factor)
+
+# -------------- run it --------------
+run.chisq.tests(study2.final.df)
+
 
 
 ###### 
@@ -41,27 +101,174 @@ print.table.1()
 # Cont. variables - Table 2
 #
 
+#Panel A
+cat(print.sample.description(study2.subject.df$age, "age (years)"))
+cat(print.sample.description(study2.subject.df$bmi, "BMI"))
 
-print.string = paste(
-  print.tex.effectVar(task.df %>% subset(task == 1 & task.type == "s") %>% pull(value),"repair time (simple task 1)"),
-  print.tex.effectVar(task.df %>% subset(task == 2 & task.type == "s") %>% pull(value),"repair time (simple task 2)"),
-  print.tex.effectVar(task.df %>% subset(task == 3 & task.type == "s") %>% pull(value),"repair time (simple task 3)"),
-  print.tex.effectVar(task.df %>% subset(task == 1 & task.type == "c") %>% pull(value),"repair time (complex task 1)"),
-  print.tex.effectVar(task.df %>% subset(task == 2 & task.type == "c") %>% pull(value),"repair time (complex task 2)"),
-  print.tex.effectVar(task.df %>% subset(task == 3 & task.type == "c") %>% pull(value),"repair time (complex task 3)"),
-  print.tex.effectVar(subject.df$same.preference,"preference for fixed dyad"),
-  print.tex.effectVar(subject.df$varying.preference,"preference for random dyad"),
-  print.tex.effectVar(subject.df$same.important.for.complex,"importance of fixed dyad for complex task"),
-  print.tex.effectVar(subject.df$varying.important.for.complex,"importance of random dyad for complex task"),
-  print.tex.effectVar(subject.df$fast.repair.onsite,"benefits of onsite collaboration"),
-  print.tex.effectVar(subject.df$team.relationships,"team relationship quality"),
-  print.tex.effectVar(subject.df$problem.solving,"team ability to solve problem"),
-  print.tex.effectVar(subject.df$skills.and.learning,"team ability to acquire skills and learn"),
-  sep=""
+#Panel B
+cat(print.sample.description(study2.final.df$AUCi.cortisol[study2.final.df$resource == "lack"], "$\\text{AUCi}_{\\text{cortisol}}$ (absence)"))
+cat(print.sample.description(study2.final.df$AUCi.cortisol[study2.final.df$resource == "gain"], "$\\text{AUCi}_{\\text{cortisol}}$ (adoption)"))
+cat(print.sample.description(study2.final.df$AUCi.cortisol[study2.final.df$resource == "loss"], "$\\text{AUCi}_{\\text{cortisol}}$ (discontinuance)"))
+cat(print.sample.description(study2.final.df$AUCi.cortisol[study2.final.df$resource == "lack"]-study2.final.df$AUCi.cortisol[study2.final.df$resource == "gain"], "$\\text{AUCi}_{\\text{cortisol}}$ (absence to adoption)"))
+cat(print.sample.description(study2.final.df$AUCi.cortisol[study2.final.df$resource == "loss"]-study2.final.df$AUCi.cortisol[study2.final.df$resource == "gain"], "$\\text{AUCi}_{\\text{cortisol}}$ (adoption to discontinuance)"))
+cat(print.sample.description(study2.final.df$AUCi.perceived[study2.final.df$resource == "lack"], "$\\text{AUCi}_{\\text{perceived}}$ (lack)"))
+cat(print.sample.description(study2.final.df$AUCi.perceived[study2.final.df$resource == "gain"], "$\\text{AUCi}_{\\text{perceived}}$ (adoption)"))
+cat(print.sample.description(study2.final.df$AUCi.perceived[study2.final.df$resource == "loss"], "$\\text{AUCi}_{\\text{perceived}}$ (discontinuance)"))
+cat(print.sample.description(study2.final.df$AUCi.perceived[study2.final.df$resource == "lack"]-study2.final.df$AUCi.perceived[study2.final.df$resource == "gain"], "$\\text{AUCi}_{\\text{perceived}}$ (absence to adoption)"))
+cat(print.sample.description(study2.final.df$AUCi.perceived[study2.final.df$resource == "loss"]-study2.final.df$AUCi.perceived[study2.final.df$resource == "gain"], "$\\text{AUCi}_{\\text{perceived}}$ (adoption to discontinuance)"))
+
+###############################
+#
+#
+#   STUDY 3
+#
+#
+###############################
+
+
+# let's take a quick look what we have
+Hmisc::describe(study3.final.df)
+
+
+###### 
+# 
+# Factor variables - Table 1
+#
+
+study3.subject.df <- dplyr::filter(study3.final.df, resource == "baseline")
+
+study3.subject.df <- study3.subject.df %>%
+  dplyr::mutate(
+    gender = factor(gender, levels = c(0, 1, 2),
+                    labels = c("male", "female", "diverse")),
+    en.native = factor(en.native, levels = c(1, 0),
+                       labels = c("yes", "no")),
+    w.corr.lenses = factor(w.corr.lenses, levels = c(1, 0),
+                       labels = c("yes", "no")),
+    bmi.category = factor(bmi.category,
+                          levels = c("underweight","normal.weight","overweight",
+                                     "obesity.class.i","obesity.class.ii","obesity.class.iii"))
+  )
+
+print.table.study.3<-function(df){
+  output <- createTable(list(df$gender,
+                             df$w.corr.lenses,
+                             df$experience.hololens
+  ),
+  c("gender","wearing glasses/contacts","experience with AR"),
+  list(df$en.native,
+       df$bmi.category),
+  c("native english speaker","BMI category"))
+  clipr::write_clip(output)
+}
+
+print.table.study.3(study3.subject.df)  # <- not study2.final.df
+
+#Randomization Check
+study3.final.df$batch <- factor(study3.final.df$condition)
+
+# List the demographic columns that should be factors
+factor_vars <- c(
+  "gender",
+  "w.corr.lenses",
+  "experience.hololens",
+  "en.native",
+  "bmi.category"
 )
 
-cat(print.string)
-clipr::write_clip(print.string)
+# Convert them all to factor
+study3.final.df[factor_vars] <- lapply(study3.final.df[factor_vars], factor)
+
+# -------------- run it --------------
+run.chisq.tests(study3.final.df)
+
+###### 
+# 
+# Cont. variables - Table 2
+#
+
+#Panel A
+cat(print.sample.description(study3.subject.df$age, "age (years)"))
+cat(print.sample.description(study3.subject.df$bmi, "BMI"))
+
+#Panel B
+cat(print.sample.description(study3.final.df$AUCi.cortisol[study3.final.df$resource == "baseline"], "$\\text{AUCi}_{\\text{cortisol}}$ (baseline)"))
+cat(print.sample.description(study3.final.df$AUCi.cortisol[study3.final.df$resource == "gain"], "$\\text{AUCi}_{\\text{cortisol}}$ (adoption)"))
+cat(print.sample.description(study3.final.df$AUCi.cortisol[study3.final.df$resource == "loss"], "$\\text{AUCi}_{\\text{cortisol}}$ (discontinuance)"))
+cat(print.sample.description(study3.final.df$AUCi.perceived[study3.final.df$resource == "baseline"], "$\\text{AUCi}_{\\text{perceived}}$ (baseline)"))
+cat(print.sample.description(study3.final.df$AUCi.perceived[study3.final.df$resource == "gain"], "$\\text{AUCi}_{\\text{perceived}}$ (adoption)"))
+cat(print.sample.description(study3.final.df$AUCi.perceived[study3.final.df$resource == "loss"], "$\\text{AUCi}_{\\text{perceived}}$ (discontinuance)"))
+
+
+###############################
+#
+#
+#   STUDY 4
+#
+#
+###############################
+
+
+# let's take a quick look what we have
+Hmisc::describe(study4.final.df)
+
+
+###### 
+# 
+# Factor variables - Table 1
+#
+
+study4.subject.df <- dplyr::filter(study4.final.df, resource == "baseline")
+
+study4.subject.df <- study4.subject.df %>%
+  dplyr::mutate(
+    gender = factor(gender, levels = c(0, 1, 2),
+                    labels = c("male", "female", "diverse")),
+    en.native = factor(en.native, levels = c(1, 0),
+                       labels = c("yes", "no")),
+    w.corr.lenses = factor(w.corr.lenses, levels = c(1, 0),
+                           labels = c("yes", "no")),
+    bmi.category = factor(bmi.category,
+                          levels = c("underweight","normal.weight","overweight",
+                                     "obesity.class.i","obesity.class.ii","obesity.class.iii"))
+  )
+
+print.table.study.3<-function(df){
+  output <- createTable(list(df$gender,
+                             df$w.corr.lenses,
+                             df$experience.hololens
+  ),
+  c("gender","wearing glasses/contacts","experience with AR"),
+  list(df$en.native,
+       df$bmi.category),
+  c("native english speaker","BMI category"))
+  clipr::write_clip(output)
+}
+
+print.table.study.3(study4.subject.df)  # <- not study2.final.df
+
+
+
+###### 
+# 
+# Cont. variables - Table 2
+#
+
+#Panel A
+cat(print.sample.description(study4.subject.df$age, "age (years)"))
+cat(print.sample.description(study4.subject.df$bmi, "BMI"))
+
+#Panel B
+cat(print.sample.description(study4.final.df$AUCi.cortisol[study4.final.df$resource == "baseline"], "$\\text{AUCi}_{\\text{cortisol}}$ (baseline)"))
+cat(print.sample.description(study4.final.df$AUCi.cortisol[study4.final.df$resource == "digital"], "$\\text{AUCi}_{\\text{cortisol}}$ (digital)"))
+cat(print.sample.description(study4.final.df$AUCi.cortisol[study4.final.df$resource == "traditional"], "$\\text{AUCi}_{\\text{cortisol}}$ (traditional)"))
+
+
+cat(print.sample.description(study4.final.df$AUCi.perceived[study4.final.df$resource == "baseline"], "$\\text{AUCi}_{\\text{perceived}}$ (baseline)"))
+cat(print.sample.description(study4.final.df$AUCi.perceived[study4.final.df$resource == "digital"], "$\\text{AUCi}_{\\text{perceived}}$ (digital)"))
+cat(print.sample.description(study4.final.df$AUCi.perceived[study4.final.df$resource == "traditional"], "$\\text{AUCi}_{\\text{perceived}}$ (traditional)"))
+
+
 
 
 # functions

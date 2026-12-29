@@ -66,8 +66,8 @@ study1.final.df <- study1.raw.df %>%
     TRUE ~ "unknown"
   )) %>% 
   mutate(resource = case_when(
-    instruction == "with" ~ "gain",
-    instruction == "without" ~ "loss",
+    instruction == "with" ~ "adoption",
+    instruction == "without" ~ "discontinuance",
     TRUE ~ "unknown"
   )) %>%
   select(-instruction, -treatment) 
@@ -132,9 +132,8 @@ Hmisc::label(study2.df$gender) <- "0 if Male, 1 if Female, 2 if Diverse"
 Hmisc::label(study2.df$en.native) <- "1 if native speaker, 0 if not"
 Hmisc::label(study2.df$learning.disorders) <- "0 if none, 1 if present"
 
-## Not run:
 # Hmisc::describe(study2.df) # Displays a summary of study2.df including labels
-## End(Not run)
+
 
 #Experiment data frame
 study2.long.df <- study2.df %>%
@@ -196,7 +195,7 @@ AUCi.results.perceived <- study2.long.df %>%
 
 # Transform data to wide format
 study2.wide.df <- study2.long.df %>%
-  select(participant.id, timepoint, perceived, cortisol.log, condition, resource, gender, age.range, bmi.category, learning.disorders, en.native, experience.gpt, experience.nreal) %>%
+  select(participant.id, timepoint, perceived, cortisol.log, condition, resource, gender, age, age.range, bmi, bmi.category, learning.disorders, en.native, experience.gpt, experience.nreal, medications.pills) %>%
   pivot_wider(
     names_from = timepoint, 
     values_from = c(cortisol.log, perceived),
@@ -209,9 +208,9 @@ study2.final.df <- AUCi.results.cortisol %>%
   left_join(AUCg.results.cortisol, by = c("participant.id", "resource")) %>%
   left_join(AUCg.results.perceived, by = c("participant.id", "resource")) %>%
   left_join(study2.wide.df, by = c("participant.id", "resource")) %>%
- # group_by(participant.id) %>%
-#  filter(!any(is.na(AUCi.cortisol) | is.na(AUCi.perceived))) %>%            #Remove participants for whom there is NA
-#  ungroup() %>%
+  group_by(participant.id) %>%
+  filter(!any(is.na(AUCi.cortisol) | is.na(AUCi.perceived))) %>%            #Remove participants for whom there is NA
+  ungroup() %>%
   select(-matches("^\\.groups")) %>% 
   mutate(
     resource = factor(resource, levels = c("lack", "gain", "loss")),
@@ -220,6 +219,18 @@ study2.final.df <- AUCi.results.cortisol %>%
   arrange(participant.id, resource)
 
 remove(AUCg.results.cortisol, AUCg.results.perceived, AUCi.results.cortisol, AUCi.results.perceived, study2.long.df, study2.wide.df) # clean workspace
+
+subject2.df <- study2.final.df %>%
+  select(
+    -resource,
+    -AUCi.cortisol, -AUCi.perceived,
+    -AUCg.cortisol, -AUCg.perceived,
+    -num_range("cortisol.log_T", 1:9),
+    -num_range("perceived_T",    1:9)
+  )%>%
+  distinct(participant.id, .keep_all = TRUE)%>%
+  mutate(age = factor(age))%>%
+  mutate(medications.pills = factor(medications.pills))
 
 ###############################
 #
@@ -255,7 +266,22 @@ study3.df <- study3.raw.df %>%
     age >= 33.5 ~ "34-36",
     TRUE ~ "unknown"
   )) %>% 
-  mutate(w.corr.lenses = ifelse(w.corr.lenses == "No, I don't wear corrective lenses", "No", "Yes")) %>%
+  mutate(gender = case_when(
+    gender == "Male" ~ 0,
+    gender == "Female" ~ 1,
+    TRUE ~ 2
+  )) %>% 
+  mutate(en.native = case_when(
+    en.native == "No" ~ 0,
+    en.native == "Yes" ~ 1,
+    TRUE ~ 2
+  )) %>% 
+  mutate(w.corr.lenses = case_when(
+    w.corr.lenses == "No, I don't wear corrective lenses" ~ 0,
+    w.corr.lenses == "Yes, I wear glasses" ~ 1,
+    w.corr.lenses == "Yes, I wear contact lenses" ~ 1,
+    TRUE ~ 0
+  )) %>% 
   mutate(across(
     c(c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13), as.numeric)) %>% # Ensure C1 to C9 are numeric
   mutate(across(
@@ -273,14 +299,15 @@ study3.df <- study3.raw.df %>%
     ~ as.factor(.x)
   ))
 
+Hmisc::label(study3.df$gender) <- "0 if Male, 1 if Female, 2 if Diverse"
+Hmisc::label(study3.df$w.corr.lenses) <- "1 if yes, 0 if no"
 Hmisc::label(study3.df$en.native) <- "1 if native speaker, 0 if not"
 
-## Not run:
-# Hmisc::describe(study2.df) # Displays a summary of study2.df including labels
-## End(Not run)
+
+# Hmisc::describe(study3.df) # Displays a summary of study3.df including labels
+
 
 #Experiment data frame
-
 study3.long.df <- study3.df %>%
   pivot_longer(
     cols = c(
@@ -342,7 +369,7 @@ AUCi.results.perceived <- study3.long.df %>%
 
 # Transform data to wide format
 study3.wide.df <- study3.long.df %>%
-  select(participant.id, timepoint, perceived, cortisol.log, condition, resource, gender, age.range, bmi.category, en.native, w.corr.lenses, experience.hololens, medications.pills) %>%
+  select(participant.id, timepoint, perceived, cortisol.log, condition, resource, gender, age, age.range, bmi, bmi.category, en.native, w.corr.lenses, experience.hololens, medications.pills) %>%
   pivot_wider(
     names_from = timepoint, 
     values_from = c(cortisol.log, perceived),
@@ -361,9 +388,13 @@ study3.final.df <- AUCi.results.cortisol %>%
     AUCi.perceived = if_else(resource == "baseline", perceived_T1, AUCi.perceived),
     AUCg.perceived = if_else(resource == "baseline", perceived_T1, AUCg.perceived)
   ) %>%
- # group_by(participant.id) %>%
-#   filter(!any(is.na(AUCi.cortisol) | is.na(AUCi.perceived))) %>%            #Remove participants for whom there is NA
-#  ungroup() %>%
+  group_by(participant.id) %>%
+   filter(!any(is.na(AUCi.cortisol) | is.na(AUCi.perceived))) %>%            #Remove participants for whom there is NA
+   mutate(
+    perceived.delta.gain = perceived_T3 - perceived_T2,
+    perceived.delta.loss = perceived_T9 - perceived_T8
+   ) %>%
+  ungroup() %>%
   select(-matches("^\\.groups")) %>% 
   mutate(
     resource = factor(resource, levels = c("baseline", "gain", "loss")),
@@ -372,6 +403,19 @@ study3.final.df <- AUCi.results.cortisol %>%
   arrange(participant.id, resource)
 
 remove(AUCg.results.cortisol, AUCg.results.perceived, AUCi.results.cortisol, AUCi.results.perceived) # clean workspace
+
+subject3.df <- study3.final.df %>%
+  select(
+    -resource,
+    -AUCi.cortisol, -AUCi.perceived,
+    -AUCg.cortisol, -AUCg.perceived,
+    -num_range("cortisol.log_T", 1:13),
+    -num_range("perceived_T",    1:13)
+  )%>%
+  distinct(participant.id, .keep_all = TRUE)%>%
+  mutate(age = factor(age))%>%
+  mutate(w.corr.lenses = factor(w.corr.lenses))%>%
+  mutate(medications.pills = factor(medications.pills))
 
 ###############################
 #
@@ -407,7 +451,22 @@ study4.df <- study4.raw.df %>%
     age >= 33.5 ~ "34-36",
     TRUE ~ "unknown"
   )) %>% 
-  mutate(w.corr.lenses = ifelse(w.corr.lenses == "No, I don't wear corrective lenses", "No", "Yes")) %>%
+  mutate(gender = case_when(
+    gender == "Male" ~ 0,
+    gender == "Female" ~ 1,
+    TRUE ~ 2
+  )) %>% 
+  mutate(en.native = case_when(
+    en.native == "No" ~ 0,
+    en.native == "Yes" ~ 1,
+    TRUE ~ 2
+  )) %>% 
+  mutate(w.corr.lenses = case_when(
+    w.corr.lenses == "No, I don't wear corrective lenses" ~ 0,
+    w.corr.lenses == "Yes, I wear glasses" ~ 1,
+    w.corr.lenses == "Yes, I wear contact lenses" ~ 1,
+    TRUE ~ 0
+  )) %>% 
   mutate(across(
     c(c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13), as.numeric)) %>% # Ensure C1 to C9 are numeric
   mutate(across(
@@ -424,14 +483,15 @@ study4.df <- study4.raw.df %>%
     ~ as.factor(.x)
   ))
 
+Hmisc::label(study4.df$gender) <- "0 if Male, 1 if Female, 2 if Diverse"
+Hmisc::label(study4.df$w.corr.lenses) <- "1 if yes, 0 if no"
 Hmisc::label(study4.df$en.native) <- "1 if native speaker, 0 if not"
 
-## Not run:
-# Hmisc::describe(study2.df) # Displays a summary of study2.df including labels
-## End(Not run)
+
+# Hmisc::describe(study4.df) # Displays a summary of study4.df including labels
+
 
 #Experiment data frame
-
 study4.long.df <- study4.df %>%
   pivot_longer(
     cols = c(
@@ -492,7 +552,7 @@ AUCi.results.perceived <- study4.long.df %>%
 
 # Transform data to wide format
 study4.wide.df <- study4.long.df %>%
-  select(participant.id, timepoint, perceived, cortisol.log, resource, gender, age, bmi, en.native, w.corr.lenses, experience.hololens) %>%
+  select(participant.id, timepoint, perceived, cortisol.log, resource, gender, age, age.range, bmi, bmi.category, en.native, w.corr.lenses, experience.hololens) %>%
   pivot_wider(
     names_from = timepoint, 
     values_from = c(cortisol.log, perceived),
@@ -530,5 +590,5 @@ remove(AUCg.results.cortisol, AUCg.results.perceived, AUCi.results.cortisol, AUC
 #
 ###############################
 
-save(list = c("study1.final.df","study2.final.df","study3.final.df","study4.final.df"), file = "./02 RData/analysis.RData")
+save(list = c("study1.final.df","study2.final.df","subject2.df","study3.final.df","study4.final.df"), file = "./02 RData/analysis.RData")
 

@@ -109,68 +109,25 @@ createTable<-function(col.1.in,names.1.in,col.2.in,names.2.in){
   clipr::write_clip(output)
 }
 
-
-print.latex.mean.row <- function(data.expr, proximity.label = NULL, complexity.label = NULL) {
-  df <- eval(substitute(data.expr))
+#Function for printing min, max, median, mean, std.dev, N 
+print.sample.description <- function(localVar, varName, digits = 2) {
+  st <- pastecs::stat.desc(localVar)
+  med <- if (!is.null(st["median"])) st["median"] else median(localVar, na.rm = TRUE)
   
-  if (!all(c("random.dyad", "value") %in% names(df))) {
-    stop("Data must include 'random.dyad' and 'value' columns")
-  }
-  
-  df <- df %>% mutate(value = as.numeric(as.character(value)))
-  
-  mean.dedicated <- df %>% filter(random.dyad == FALSE) %>% pull(value) %>% mean(na.rm = TRUE)
-  mean.random    <- df %>% filter(random.dyad == TRUE)  %>% pull(value) %>% mean(na.rm = TRUE)
-  
-  diff <- round(mean.random - mean.dedicated, 2)
-  
-  if (is.null(proximity.label)) {
-    proximity.label <- if ("AR" %in% names(df)) {
-      if (isTRUE(unique(df$AR))) "AR" else "ONSITE"
-    } else {
-      "?"
-    }
-  }
-  
-  if (is.null(complexity.label)) {
-    complexity.label <- if ("task.type" %in% names(df)) {
-      if (unique(df$task.type) == "s") "simple" else "complex"
-    } else {
-      "?"
-    }
-  }
-  
-  line <- sprintf(
-    "%s & %s  & %.2f & %.2f & %.2f \\\\",
-    proximity.label,
-    complexity.label,
-    mean.dedicated,
-    mean.random,
-    diff
+  vals <- c(
+    min     = st["min"],
+    max     = st["max"],
+    median  = med,
+    mean    = st["mean"],
+    sd      = st["std.dev"],
+    N       = st["nbr.val"]
   )
   
-  cat(line, "\n")
-  clipr::write_clip(line)
-  return(invisible(line))
-}
-
-
-
-print.tex.effectVar <- function(localVar, varName) {
-
-  stats <- pastecs::stat.desc(localVar)[c("min", "max", "mean", "std.dev", "nbr.val")]
+  out <- ifelse(is.na(vals), "", 
+                ifelse(names(vals) == "N", vals, sprintf(paste0("%.", digits, "f"), vals)))
   
-  return(paste(
-    gsub("&", "\\\\&", varName), "&&",
-    sprintf("%.3f", stats[1]), "&&",
-    sprintf("%.3f", stats[2]), "&&",
-    sprintf("%.3f", stats[3]), "&&",
-    sprintf("%.3f", stats[4]), "&&",
-    stats[5], "\\\\[3pt]\n"
-  ))
+  paste(varName, "&", paste(out, collapse = " & "), "\\\\[3pt]\n")
 }
-
-
 
 
 print.corr.matrix <- function(MATRIX){
@@ -245,6 +202,7 @@ print.t.test <- function(T.TEST) {
   
   # Format p-value
   p.value <- T.TEST$p.value
+  stars_plain <- if (p.value < 0.001) "***" else if (p.value < 0.01) "**" else if (p.value < 0.05) "*" else ""
   p.text <- if (p.value < 0.001) {
     "p<0.001"
   } else if (p.value < 0.01) {
@@ -253,8 +211,11 @@ print.t.test <- function(T.TEST) {
     paste0("p=", sprintf("%.2f", p.value))
   }
   
+  # t with stars (inside math mode, no extra $)
+  t.text <- paste0("t=", sprintf("%.2f", tval), if (stars_plain != "") paste0("$^{", stars_plain, "}$") else "")
+  
   # Output
-  latex.output <- paste0("$(\beta = ", beta, ", d = ", cohens.d, ", ", p.text, ")$")
+  latex.output <- paste0("$(", t.text, ", \beta = ", beta, ", d = ", cohens.d, ", ", p.text, ")$")
   clipr::write_clip(latex.output)
   return(latex.output)
 }
@@ -598,6 +559,110 @@ glance.custom_glm <- function(in.list, ...) {
     AIC = round(x$AIC, 2) %>% paste("\\suc{", ., "}", sep = ""),
     # RMSE = round(x$rmse, 3) %>% paste("\\suc{", ., "}", sep = ""),
     model = "\\suc{Probit}"
+  )
+}
+
+
+####Function for plots
+
+# Reusable annotation: bracket + arrows that end just above SD, text above the line
+add_bracket_arrows <- function(
+    df,
+    x_var,              # e.g., "resource.label"
+    mean_var,           # e.g., "mean"
+    sd_var,             # e.g., "sd"
+    left_x, right_x,    # the two x categories (label or numeric index)
+    condition_var = NULL,
+    condition_value = NULL,
+    label = "",
+    color = "steelblue",
+    linewidth = 0.75,
+    font_family = "latex",
+    nudge_in = 0.10,    # how much to pull the verticals inward from tick centers
+    tip_gap = NULL,     # extra gap ABOVE the SD cap for the arrow tip (data units)
+    line_pad = NULL     # vertical space between highest SD cap and the horizontal line
+) {
+  # --- subset to the facet/panel if requested
+  if (!is.null(condition_var) && !is.null(condition_value)) {
+    df <- df[df[[condition_var]] == condition_value, , drop = FALSE]
+  }
+  
+  # --- resolve x positions (accept level names or numeric indices)
+  x_vals <- df[[x_var]]
+  if (is.numeric(x_vals)) {
+    get_xi <- function(x) as.numeric(x)
+    x_levels <- sort(unique(x_vals))
+  } else {
+    x_levels <- levels(factor(x_vals))
+    get_xi <- function(x) {
+      if (is.numeric(x)) x else match(x, x_levels)
+    }
+  }
+  iL <- get_xi(left_x)
+  iR <- get_xi(right_x)
+  if (is.na(iL) || is.na(iR)) stop("left_x/right_x not found among x values")
+  
+  # centers for the two columns (nudged inward so the bracket looks nice)
+  xL <- min(iL, iR) + nudge_in
+  xR <- max(iL, iR) - nudge_in
+  
+  # --- fetch mean and sd for the two groups
+  levL <- if (is.numeric(x_vals)) iL else x_levels[iL]
+  levR <- if (is.numeric(x_vals)) iR else x_levels[iR]
+  
+  rowL <- df[x_vals == levL, , drop = FALSE][1, ]
+  rowR <- df[x_vals == levR, , drop = FALSE][1, ]
+  mL <- as.numeric(rowL[[mean_var]]); sL <- as.numeric(rowL[[sd_var]])
+  mR <- as.numeric(rowR[[mean_var]]); sR <- as.numeric(rowR[[sd_var]])
+  
+  # --- y positions
+  y_top_L <- mL + sL
+  y_top_R <- mR + sR
+  
+  # scale-aware paddings (use data range if not provided)
+  data_range <- range(df[[mean_var]] + df[[sd_var]], na.rm = TRUE)
+  span <- diff(data_range)
+  if (is.null(tip_gap))  tip_gap  <- 0.01 * span
+  if (is.null(line_pad)) line_pad <- 0.03 * span
+  
+  y_tip_L  <- y_top_L + tip_gap
+  y_tip_R  <- y_top_R + tip_gap
+  y_line   <- max(y_top_L, y_top_R) + line_pad
+  y_label  <- y_line + line_pad
+  
+  # mid x for the label
+  x_mid <- (xL + xR) / 2
+  
+  list(
+    # horizontal connector
+    ggplot2::geom_segment(
+      data = df[1, , drop = FALSE],
+      inherit.aes = FALSE,
+      aes(x = xL, xend = xR, y = y_line, yend = y_line),
+      color = color, linewidth = linewidth
+    ),
+    # verticals with downward arrows that end just above SD caps
+    ggplot2::geom_segment(
+      data = df[1, , drop = FALSE],
+      inherit.aes = FALSE,
+      aes(x = xL, xend = xL, y = y_line, yend = y_tip_L),
+      color = color, linewidth = linewidth,
+      arrow = arrow_single
+    ),
+    ggplot2::geom_segment(
+      data = df[1, , drop = FALSE],
+      inherit.aes = FALSE,
+      aes(x = xR, xend = xR, y = y_line, yend = y_tip_R),
+      color = color, linewidth = linewidth,
+      arrow = arrow_single
+    ),
+    # centered label above the line
+    ggplot2::geom_text(
+      data = df[1, , drop = FALSE],
+      inherit.aes = FALSE,
+      aes(x = x_mid, y = y_label, label = label),
+      color = color, size = 5, family = font_family
+    )
   )
 }
 
