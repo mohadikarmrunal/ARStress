@@ -32,11 +32,14 @@
     }
     return `<g fill="#000">${out}</g>`;
   })();
-  // mm per screen pixel: the strip must appear at its real size (148.3 mm tall), otherwise the HoloLens puts the
-  // guidance in front of or behind the screen. A page cannot measure the screen, so this is the lab monitor's value:
-  // Fujitsu 24" (23.8") at 1920x1080 = 527 mm / 1920 px = 0.2745. Browser zoom is cancelled out (devicePixelRatio).
-  // Other screens for testing: ?mmpx=... (e.g. Mrunal's laptop 0.1601).
-  const mmpx = parseFloat(new URLSearchParams(location.search).get('mmpx')) || 0.2745;
+  // mm per screen (device) pixel: the strip must appear at its real size (148.3 mm tall), otherwise the HoloLens puts
+  // the guidance in front of or behind the screen. A page cannot measure the screen, so it comes from, in this order:
+  //   ?mmpx=... in the link (tests)  >  the value saved on this computer by setup.html (bank-card check, kept in this
+  //   browser until its site data is cleared)  >  the Fujitsu 24" lab monitor at 1920x1080 (527 mm / 1920 px = 0.2745).
+  // Browser zoom is cancelled out with devicePixelRatio.
+  const saved = (() => { try { return JSON.parse(localStorage.getItem('arstress_screen') || 'null'); } catch (e) { return null; } })();
+  const mmpx = parseFloat(new URLSearchParams(location.search).get('mmpx')) || (saved && saved.mmpx) || 0.2745;
+  window.ARSTRESS_SCREEN = { mmpx, source: new URLSearchParams(location.search).get('mmpx') ? 'link' : saved ? 'setup' : 'default', saved };
   const TYPE = { A: 0, B: 1, P: 2 };
   const markerId = (name, on) => 2 * (TYPE[name] !== undefined ? TYPE[name] : 0) + (on ? 1 : 0);
 

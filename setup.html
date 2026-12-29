@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen setup (experimenter)</title>
+<style>
+:root{--bg:#eef0ee;--ink:#1c2226;--muted:#5f6970;--line:#d5dad6;--accent:#1f5f8b;--ok:#2e7d4f;--danger:#c0392b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:16px auto;max-width:820px}
+h1{font-size:1.35rem;margin:0 0 8px}p{margin:0 0 10px}.muted{color:var(--muted)}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#fff;padding:8px 14px;white-space:nowrap}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#stage{display:flex;justify-content:center;align-items:center;padding:24px 0;min-height:260px}
+#cardbox{border:3px solid var(--accent);background:rgba(31,95,139,.07);position:relative}
+#cardbox span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:600;text-align:center;padding:6px}
+input[type=range]{width:100%}
+.status{padding:8px 12px;border-radius:8px;margin:10px 0}
+.status.ok{background:#e8f4ec;color:var(--ok)}.status.no{background:#fdecea;color:var(--danger)}
+#ruler{height:14px;border:2px solid #1c2226;border-top:none;margin:6px 0 2px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Screen setup – once per computer</h1>
+  <p>So that the circuit board appears at its real size (240 mm wide) on this screen. Do this once on each participant
+  computer before the study. The browser remembers it for all later days, as long as its site data is not cleared and
+  the study is not opened in a private window. Use the same browser that opens the study link.</p>
+  <div id="status"></div>
+  <p><b>1.</b> Hold any bank card (standard size, 85.6 × 54 mm) flat against the screen, inside the blue box.<br>
+  <b>2.</b> Change the box with the slider, the − / + buttons or the arrow keys (Shift = bigger steps) until it has exactly the size of the card.<br>
+  <b>3.</b> Press <i>Save for this computer</i>.</p>
+  <div id="stage"><div id="cardbox"><span>Bank card<br>85.6 × 54 mm</span></div></div>
+  <div class="row" style="flex-wrap:nowrap"><button id="m10">−−</button><button id="m1">−</button>
+    <input type="range" id="w" min="120" max="900" step="0.5"><button id="p1">+</button><button id="p10">++</button></div>
+  <div class="row" style="margin-top:12px"><button class="primary" id="save">Save for this computer</button>
+    <button id="clear">Remove saved value</button><a href="guidance.html" style="margin-left:auto">Open the guidance page</a></div>
+  <h3 style="margin:18px 0 4px;font-size:1rem">Check with a ruler (optional)</h3>
+  <p class="muted" style="margin:0">This bar should be exactly 100 mm long:</p>
+  <div id="ruler"></div>
+</div>
+<script>
+const KEY = 'arstress_screen', CARD_W = 85.6, CARD_H = 53.98, CARD_R = 3.18;
+const dpr = () => window.devicePixelRatio || 1;
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
+const box = document.getElementById('cardbox'), w = document.getElementById('w');
+let mmpx = (load() && load().mmpx) || 0.2745;                       // mm per device pixel
+const cssW = () => CARD_W / (mmpx * dpr());
+function draw() {
+  const W = cssW(), k = W / CARD_W;
+  box.style.width = W + 'px'; box.style.height = (CARD_H * k) + 'px'; box.style.borderRadius = (CARD_R * k) + 'px';
+  w.value = W.toFixed(1);
+  document.getElementById('ruler').style.width = (100 * k) + 'px';
+}
+function setW(px) { px = Math.max(60, Math.min(1400, px)); mmpx = CARD_W / (px * dpr()); draw(); }
+function status() {
+  const s = load(), el = document.getElementById('status');
+  if (!s) { el.className = 'status no'; el.innerHTML = 'Not set up on this computer yet. The study uses the Fujitsu 24" default (0.2745 mm per pixel) until you save.'; return; }
+  el.className = 'status ok';
+  el.innerHTML = `Saved on ${new Date(s.date).toLocaleString()}: ${s.mmpx.toFixed(4)} mm per pixel. The board appears 240 mm wide on this screen, at any browser zoom.` +
+    ' If you change the monitor or its resolution, do the setup again.';
+}
+w.oninput = () => setW(+w.value);
+[['m10', -10], ['m1', -0.5], ['p1', 0.5], ['p10', 10]].forEach(([id, d]) => document.getElementById(id).onclick = () => setW(cssW() + d));
+addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { setW(cssW() + (e.shiftKey ? 10 : 0.5)); e.preventDefault(); }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { setW(cssW() - (e.shiftKey ? 10 : 0.5)); e.preventDefault(); } });
+document.getElementById('save').onclick = () => {
+  localStorage.setItem(KEY, JSON.stringify({ mmpx, date: new Date().toISOString(), screenW: Math.round(screen.width * dpr()), screenH: Math.round(screen.height * dpr()) }));
+  status();
+};
+document.getElementById('clear').onclick = () => { localStorage.removeItem(KEY); mmpx = 0.2745; draw(); status(); };
+addEventListener('resize', draw);                                    // browser zoom: the box keeps its real size
+draw(); status();
+</script>
+</body>
+</html>

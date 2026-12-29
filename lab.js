@@ -180,12 +180,16 @@
   };
 
   async function askLogin() {
+    const scr = window.ARSTRESS_SCREEN || { source: 'default' };   // from strips.js: experimenter's screen setup
     show(`<div class="card" style="max-width:520px;margin:12vh auto 0"><h1>Welcome</h1>
       <p>Please type the participant code from your slip.</p>
       <p><input id="lcode" autocomplete="off" autocapitalize="characters" spellcheck="false"
         style="font:600 28px ui-monospace,monospace;letter-spacing:.15em;width:100%;padding:10px;text-transform:uppercase"></p>
       <p id="lmsg" style="min-height:1.4em;color:#a33"></p>
-      <div class="row"><button class="primary big" id="lgo">Start</button></div></div>`);
+      <div class="row"><button class="primary big" id="lgo">Start</button></div></div>
+      <p style="max-width:520px;margin:8px auto;font-size:.75rem;color:${scr.source === 'default' ? '#c0392b' : '#8a9499'};text-align:right">${scr.source === 'setup'
+        ? 'Screen set up ' + new Date(scr.saved.date).toLocaleDateString() : scr.source === 'link' ? 'Screen size from link'
+        : 'Screen not set up on this computer (experimenter: open setup.html)'}</p>`);
     const input = document.getElementById('lcode'), msg = document.getElementById('lmsg');
     input.focus();
     input.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('lgo').click(); });

@@ -272,6 +272,7 @@ async function setup(){
   <p>This is a playable version of the planned lab session. You work through three blocks of a circuit-board inspection task under time pressure, with an evaluation rule hanging over every block. Everyone has a printed reference sheet for the whole session. Depending on the treatment condition, you also get AR guidance or an on-screen manual in Block 2, and you may lose it in Block 3.</p>
   <div class="example" style="border-color:#c0392b;background:#fdf1ef"><b>Before you start:</b> print the two reference sheets, or open them on a second device such as a phone or tablet. You need both next to you for the whole session. The practice boards use sheet A.<br><a href="manual_A.pdf" target="_blank"><b>Reference sheet A</b></a> · <a href="manual_B.pdf" target="_blank"><b>Reference sheet B</b></a></div>
   <div class="co" style="display:block"><span class="cotag">Experimenter notes</span>
+  <p id="scrnote"></p>
   <p>Everything in a purple dashed box like this one is for the experimenter only. Participants would not see it. Untick the last option below to see the session exactly as a participant would.</p>
   <p><b>Differences from the lab:</b> the AR overlay is drawn on screen instead of in the HoloLens; the reference sheets are already printed and on the desk; rest periods are shortened.</p>
 
@@ -686,6 +687,13 @@ function printManual(name){
   <div class="foot">Missing parts, blobs of solder and burn marks are also defects. You can see those without this sheet.</div></div></div>`;
 }
 if(P.get('manual'))printManual(['A','B','P'].includes(P.get('manual'))?P.get('manual'):'A');else if(!window.LAB_DEFER)run();
+</script>
+<script>
+(function(){const fill=()=>{const n=document.getElementById('scrnote');if(!n||n.dataset.done)return;const S=window.ARSTRESS_SCREEN;if(!S){setTimeout(fill,200);return}n.dataset.done=1;
+ n.innerHTML=S.source==='setup'?`<b>Screen size:</b> set up on this computer on ${new Date(S.saved.date).toLocaleDateString()} (${S.mmpx.toFixed(4)} mm per pixel). <a href="setup.html">Check or redo</a>`
+  :S.source==='link'?`<b>Screen size:</b> from the link (${S.mmpx} mm per pixel).`
+  :`<b style="color:#c0392b">Screen size not set up on this computer</b> – using the Fujitsu 24" default. <a href="setup.html">Set up now</a> (bank card, 1 minute).`};
+ new MutationObserver(fill).observe(document.body,{childList:true,subtree:true});})();
 </script>
 <script src="strips.js"></script><script src="lab.js"></script>
 </body>
