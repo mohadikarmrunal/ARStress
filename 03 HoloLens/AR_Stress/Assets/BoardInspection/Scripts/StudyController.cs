@@ -3,12 +3,16 @@
 //   (database ARStress_VuMark, template PCB_Check; website: strips.js);
 // - the marker's ID says the board type and whether guidance is on:  id = 2*type + guidance  (type A=0, B=1, P=2),
 //   so the app decides by itself, without any network connection;
-// - the board sits at a fixed place next to the marker, so the guidance (BoardOverlay) is placed there, at real size;
+// - the guidance is authored in the scene: BoardRig holds the marker and the board as reference images (hidden in the app)
+//   and Guidance_A / _B / _P drawn on the board. The rig's origin and axes are the VuMark's (x = marker right = screen up,
+//   y = towards the viewer, z = marker top = screen left), so moving the rig onto the marker puts the guidance on the board;
+// - distance: Vuforia only knows the marker's assumed size, so the HoloLens depth sensor (SpatialDepth) gives the real
+//   distance to the screen; the rig is scaled in x and z (the screen plane) by real/Vuforia distance, never in y,
+//   so the guidance stays on the screen and grows with a bigger screen without getting thicker;
 // - guidance shows only while the marker is actually seen (with a short hold), so it can't linger when the next board appears;
 // - reports a simple state for the StatusDot, logs a camera check every 5 s, and sends events to StudyLink (if connected).
-// Geometry must match strips.js: marker SVG 601 x 258.143 drawn 133.477 mm long (= board height), turned 90 deg
-// anticlockwise (its +X points up the screen, its top points left); board 216 mm wide, its centre 142.76 mm to the
-// right of the marker's centre. The VuMark origin is 1 / 2 SVG units off the marker's centre (see markerOriginOffset).
+// Rig geometry matches strips.js: marker 133.477 mm long (= board height), turned 90 deg anticlockwise; board 216 mm wide,
+// its centre 142.76 mm right of the marker centre (the VuMark origin is 0.2 / 0.4 mm off the marker centre).
 
 using System;
 using System.Collections.Generic;
@@ -23,12 +27,11 @@ namespace ARStress.BoardInspection
         public string databasePath = "Vuforia/ARStress_VuMark.xml";
         public string templateName = "PCB_Check";
 
-        [Tooltip("Real width of the board on the monitor in metres (BOARD_MM in strips.js).")]
-        public float boardWidth = 0.216f;
-        [Tooltip("Board centre seen from the marker centre, along the marker's own axes (metres): x = marker right (= screen up), z = marker top (= screen left).")]
-        public Vector2 boardFromMarker = new Vector2(0f, -0.14276f);
-        [Tooltip("Marker centre seen from the VuMark origin (metres, marker x / z). Origin (299.457, 127.083) vs centre (300.5, 129.07) in SVG units of 0.222 mm.")]
-        public Vector2 markerOriginOffset = new Vector2(0.000232f, -0.000442f);
+        [Tooltip("Scene rig: origin and axes = VuMark origin and axes; children Guidance_A/B/P (BoardOverlay) and reference images.")]
+        public Transform boardRig;
+        [Tooltip("Use the HoloLens depth sensor for the real distance to the screen (falls back to Vuforia's distance).")]
+        public bool useDepthSensor = true;
+
         [Tooltip("Seconds the guidance stays after the marker was last seen directly (TRACKED). On HoloLens a marker in view switches between TRACKED and EXTENDED_TRACKED, so this bridges the gaps.")]
         public float holdSeconds = 1.5f;
 
@@ -57,7 +60,14 @@ namespace ARStress.BoardInspection
         void Start()
         {
             if (link == null) link = GetComponent<StudyLink>();
-            foreach (var t in Types) boards[t] = new Board { type = t, overlay = MakeOverlay(t) };
+            if (boardRig == null) { var go = GameObject.Find("BoardRig"); if (go != null) boardRig = go.transform; }
+            foreach (var ov in boardRig.GetComponentsInChildren<BoardOverlay>(true))
+            {
+                boards[ov.boardType] = new Board { type = ov.boardType, overlay = ov };
+                ov.gameObject.SetActive(true);                                  // B and P may be switched off in the editor
+                ov.SetVisible(false);
+            }
+            Debug.Log($"[StudyController] rig {boardRig.name} with guidance for {string.Join(", ", boards.Keys)}");
             VuforiaApplication.Instance.OnVuforiaInitialized += OnVuforiaInitialized;
             VuforiaApplication.Instance.OnVuforiaStarted += CreateVuMark;
             if (VuforiaApplication.Instance.IsRunning) CreateVuMark();
@@ -95,16 +105,6 @@ namespace ARStress.BoardInspection
             }
         }
 
-        BoardOverlay MakeOverlay(string type)
-        {
-            var go = new GameObject("Overlay_" + type);
-            var ov = go.AddComponent<BoardOverlay>();
-            ov.boardType = type;
-            ov.boardWidth = boardWidth;
-            ov.guidanceVisible = false;
-            return ov;
-        }
-
         void Update()
         {
             // On HoloLens Vuforia can be running before Start() subscribed: create the observer as soon as it runs.
@@ -121,23 +121,22 @@ namespace ARStress.BoardInspection
                 bool direct = st == Status.TRACKED;                             // seen in this camera frame
                 int id = (int)vm.InstanceId.NumericValue;
                 int typeIndex = id / 2;
-                if (typeIndex < 0 || typeIndex >= Types.Length) { Debug.LogWarning("[StudyController] Unknown marker ID " + id); continue; }
+                if (typeIndex < 0 || typeIndex >= Types.Length || !boards.ContainsKey(Types[typeIndex])) { Debug.LogWarning("[StudyController] Unknown marker ID " + id); continue; }
                 bool guidance = (id % 2) == 1;
                 var b = boards[Types[typeIndex]];
                 if (!direct && Time.time - b.lastDirect > holdSeconds) continue;   // only remembered for too long: ignore
                 if (direct) b.lastDirect = Time.time;
                 anySeen = true;
 
-                // Board centre: fixed offset from the marker, in the marker's plane (unit axes, so the marker's scale doesn't matter).
+                // Rig onto the marker, then correct the distance with the depth sensor (scaled only in the screen plane).
                 var t = vm.transform;
-                Vector2 o = markerOriginOffset + boardFromMarker;
-                Vector3 centre = t.position + t.right * o.x + t.forward * o.y + t.up * 0.001f;
-                // Overlay: faces the viewer (forward = into the screen), its up = board top = marker +X (the marker stands turned).
-                var rot = Quaternion.LookRotation(-t.up, t.right);
-                var n = GuidanceNudge.Offset;                                    // voice fine-tuning, board axes
-                centre += rot * new Vector3(n.x, n.y, n.z);
-                b.overlay.transform.SetPositionAndRotation(centre, rot);
-                b.overlay.transform.localScale = Vector3.one;
+                var cam = Camera.main.transform;
+                float k = DepthScale(cam.position, t.position);
+                var rigPos = cam.position + (t.position - cam.position) * k;
+                var n = GuidanceNudge.Offset;                                    // voice fine-tuning, board axes (right, up, away)
+                rigPos += -t.forward * n.x + t.right * n.y - t.up * n.z;        // board right = marker -z, board up = marker +x
+                boardRig.SetPositionAndRotation(rigPos, t.rotation);
+                boardRig.localScale = new Vector3(k, 1f, k);
 
                 if (guidance) { if (direct) b.lastSeen = Time.time; }
                 else b.lastSeen = -10f;                                          // marker says "off": hide at once
@@ -152,11 +151,34 @@ namespace ARStress.BoardInspection
                 if (want == b.shown) continue;
                 b.shown = want;
                 b.overlay.SetVisible(want);
-                Debug.Log($"[Guidance] board {b.type} {(want ? "SHOWN" : "hidden")} at {b.overlay.transform.position:F3}, camera at {Camera.main?.transform.position:F3} looking {Camera.main?.transform.forward:F2}");
+                Debug.Log($"[Guidance] board {b.type} {(want ? "SHOWN" : "hidden")} at {b.overlay.transform.position:F3}, scale {boardRig.localScale.x:F3}, camera at {Camera.main?.transform.position:F3} looking {Camera.main?.transform.forward:F2}");
                 SendEvent(want ? "guidance_shown" : "guidance_hidden", b.type, want);
             }
             if (!anySeen && lastSeenKey != "") lastSeenKey = "";
             State = anySeen ? AppState.Found : (cameraLive ? AppState.Looking : AppState.NoCamera);
+        }
+
+        // ---- real distance: ratio of the depth sensor's distance to Vuforia's, smoothed (median of recent samples) ----
+        readonly List<float> kSamples = new List<float>();
+        float kNow = 1f, nextDepthLog;
+        float DepthScale(Vector3 head, Vector3 marker)
+        {
+            if (!useDepthSensor) return 1f;
+            var d = marker - head; float dv = d.magnitude;
+            if (dv < 0.05f) return kNow;
+            float dt = SpatialDepth.Raycast(head, d / dv, 4f);
+            if (dt > 0.1f)
+            {
+                float k = dt / dv;
+                if (k > 0.25f && k < 4f) { kSamples.Add(k); if (kSamples.Count > 15) kSamples.RemoveAt(0); }
+            }
+            if (kSamples.Count >= 3) { var sorted = new List<float>(kSamples); sorted.Sort(); kNow = sorted[sorted.Count / 2]; }
+            if (Time.time >= nextDepthLog)
+            {
+                nextDepthLog = Time.time + 3f;
+                Debug.Log($"[Depth] Vuforia {dv:F3} m, sensor {(dt > 0 ? dt.ToString("F3") + " m" : "no hit")}, scale used {kNow:F3} ({kSamples.Count} samples, {SpatialDepth.MeshCount} mesh pieces)");
+            }
+            return kNow;
         }
 
         // ---- camera check: is Vuforia getting live pictures? Logs every 5 s, drives the blue dot ----

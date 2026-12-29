@@ -10,13 +10,14 @@ using UnityEngine;
 
 namespace ARStress.BoardInspection
 {
+    [ExecuteAlways]
     public class BoardOverlay : MonoBehaviour
     {
         [Tooltip("Board type to draw: A, B or P (practice).")]
         public string boardType = "A";
 
         [Tooltip("Physical width of the board on the monitor, in metres.")]
-        public float boardWidth = 0.40f;
+        public float boardWidth = 0.216f;
 
         [Tooltip("Show or hide the guidance (Block 3 removal switches this off).")]
         public bool guidanceVisible = true;
@@ -37,11 +38,13 @@ namespace ARStress.BoardInspection
         float Scale => boardWidth / BoardLayout.Width;
 
         void OnEnable() { Rebuild(); }
+        void OnDisable() { if (!Application.isPlaying && root != null) { DestroyImmediate(root.gameObject); root = null; } }
 
         void Update()
         {
             if (builtType != boardType || !Mathf.Approximately(builtWidth, boardWidth)) Rebuild();
-            if (root != null && root.gameObject.activeSelf != guidanceVisible) root.gameObject.SetActive(guidanceVisible);
+            bool show = guidanceVisible || !Application.isPlaying;
+            if (root != null && root.gameObject.activeSelf != show) root.gameObject.SetActive(show);
         }
 
         public void SetBoardType(string type) { boardType = type; Rebuild(); }
@@ -55,6 +58,8 @@ namespace ARStress.BoardInspection
         {
             if (!BoardLayout.Seeds.ContainsKey(boardType)) return;
             if (root != null) { if (Application.isPlaying) Destroy(root.gameObject); else DestroyImmediate(root.gameObject); }
+            for (int i = transform.childCount - 1; i >= 0; i--)                          // leftovers after a script reload
+            { var c = transform.GetChild(i); if (c.name.StartsWith("Guidance_")) { if (Application.isPlaying) Destroy(c.gameObject); else DestroyImmediate(c.gameObject); } }
             EnsureMaterials();
 
             root = new GameObject("Guidance_" + boardType).transform;
@@ -83,7 +88,9 @@ namespace ARStress.BoardInspection
             // Corner label, as on the website.
             AddText("GUIDANCE · TYPE " + boardType, BoardLayout.Width - 80, BoardLayout.Height - 14, 10, guidanceColour, -0.001f);
 
-            root.gameObject.SetActive(guidanceVisible);
+            // generated each time from BoardLayout: never saved into the scene (it is only shown in the editor)
+            foreach (var tr in root.GetComponentsInChildren<Transform>(true)) tr.gameObject.hideFlags = HideFlags.DontSave;
+            root.gameObject.SetActive(guidanceVisible || !Application.isPlaying);   // always visible in the editor
             builtType = boardType;
             builtWidth = boardWidth;
         }
